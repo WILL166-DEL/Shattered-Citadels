@@ -9,6 +9,8 @@ import net.minecraft.resources.Identifier;
 import dev.shatteredcitadels.command.CitadelsCommand;
 import dev.shatteredcitadels.config.CitadelConfig;
 import dev.shatteredcitadels.dragon.DragonReplacer;
+import dev.shatteredcitadels.map.MapGear;
+import dev.shatteredcitadels.map.MapMarkers;
 import dev.shatteredcitadels.progress.BossDeathListener;
 import dev.shatteredcitadels.progress.EndPortalRitual;
 import dev.shatteredcitadels.registry.ModBlocks;
@@ -27,6 +29,8 @@ public final class ShatteredCitadels implements ModInitializer {
 		CitadelConfig.load();
 		ModEntities.init();
 		ModBlocks.init();
+		MapGear.init();
+		MapMarkers.init();
 		BossDeathListener.init();
 		EndPortalRitual.init();
 		DragonReplacer.init();

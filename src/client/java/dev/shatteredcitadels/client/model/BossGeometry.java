@@ -13,6 +13,16 @@ public final class BossGeometry {
 	private BossGeometry() {
 	}
 
+	private static PartDefinition bone(PartDefinition parent, String name, float x, float y, float z) {
+		return parent.addOrReplaceChild(name, CubeListBuilder.create(), PartPose.offset(x, y, z));
+	}
+
+	/** A box around its own middle, so that it can be tilted. */
+	private static void box(PartDefinition bone, int id, int u, int v, float x, float y, float z, int w, int h, int d, float xRot, float yRot, float zRot) {
+		bone.addOrReplaceChild("b" + id, CubeListBuilder.create().texOffs(u, v).addBox(-w / 2F, -h / 2F, -d / 2F, w, h, d),
+				PartPose.offsetAndRotation(x, y, z, xRot, yRot, zRot));
+	}
+
 	public static LayerDefinition create(BossKind kind) {
 		return switch (kind) {
 			case BASTION_COLOSSUS -> bastionColossus();
@@ -26,206 +36,727 @@ public final class BossGeometry {
 	private static LayerDefinition bastionColossus() {
 		MeshDefinition mesh = new MeshDefinition();
 		PartDefinition root = mesh.getRoot();
-		PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
-				.texOffs(0, 0).addBox(-14, -22, -8, 28, 18, 16)
-				.texOffs(182, 34).addBox(-8, -4, -5, 16, 8, 10)
-				.texOffs(60, 61).addBox(-4, -17, -10, 8, 8, 3)
-				.texOffs(0, 61).addBox(-7, -20, -9, 14, 14, 2)
-				.texOffs(0, 34).addBox(9, -28, -9, 13, 9, 18)
-				.texOffs(32, 61).addBox(12, -32, -4, 6, 5, 8)
-				.texOffs(0, 34).addBox(-22, -28, -9, 13, 9, 18)
-				.texOffs(32, 61).addBox(-18, -32, -4, 6, 5, 8), PartPose.offset(0, -12, 0));
-		body.addOrReplaceChild("head", CubeListBuilder.create()
-				.texOffs(94, 34).addBox(-5, -8, -7, 10, 10, 10)
-				.texOffs(82, 61).addBox(-6, -10, -8, 12, 4, 4)
-				.texOffs(114, 61).addBox(-4, 1, -8, 8, 3, 4), PartPose.offset(0, -22, -6));
-		body.addOrReplaceChild("left_arm", CubeListBuilder.create()
-				.texOffs(62, 34).addBox(-4, -2, -4, 8, 18, 8)
-				.texOffs(142, 0).addBox(-6, 15, -6, 12, 17, 12)
-				.texOffs(134, 34).addBox(-5, 20, -7, 10, 5, 14), PartPose.offset(19, -18, 0));
-		body.addOrReplaceChild("right_arm", CubeListBuilder.create()
-				.texOffs(62, 34).addBox(-4, -2, -4, 8, 18, 8)
-				.texOffs(142, 0).addBox(-6, 15, -6, 12, 17, 12)
-				.texOffs(134, 34).addBox(-5, 20, -7, 10, 5, 14), PartPose.offset(-19, -18, 0));
-		root.addOrReplaceChild("left_leg", CubeListBuilder.create()
-				.texOffs(190, 0).addBox(-5, 0, -5, 10, 18, 10)
-				.texOffs(88, 0).addBox(-6, 17, -8, 12, 15, 15), PartPose.offset(7, -8, 0));
-		root.addOrReplaceChild("right_leg", CubeListBuilder.create()
-				.texOffs(190, 0).addBox(-5, 0, -5, 10, 18, 10)
-				.texOffs(88, 0).addBox(-6, 17, -8, 12, 15, 15), PartPose.offset(-7, -8, 0));
-		root.addOrReplaceChild("orbit1", CubeListBuilder.create(), PartPose.offset(0, 0, 0));
-		root.addOrReplaceChild("orbit2", CubeListBuilder.create(), PartPose.offset(0, 0, 0));
-		root.addOrReplaceChild("orbit3", CubeListBuilder.create(), PartPose.offset(0, 0, 0));
-		root.addOrReplaceChild("orbit4", CubeListBuilder.create(), PartPose.offset(0, 0, 0));
+		PartDefinition hips = bone(root, "hips", 0F, -7F, 0F);
+		PartDefinition chest = bone(hips, "chest", 0F, -4F, 0F);
+		PartDefinition head = bone(chest, "head", 0F, -19F, -7F);
+		PartDefinition jaw = bone(head, "jaw", 0F, 2F, -2F);
+		PartDefinition lArm = bone(chest, "l_arm", 17F, -14F, 0F);
+		PartDefinition lFore = bone(lArm, "l_fore", 1F, 15F, 0F);
+		PartDefinition rArm = bone(chest, "r_arm", -17F, -14F, 0F);
+		PartDefinition rFore = bone(rArm, "r_fore", -1F, 15F, 0F);
+		PartDefinition lLeg = bone(root, "l_leg", 7F, -5F, 0F);
+		PartDefinition lShin = bone(lLeg, "l_shin", 0F, 13F, 0F);
+		PartDefinition rLeg = bone(root, "r_leg", -7F, -5F, 0F);
+		PartDefinition rShin = bone(rLeg, "r_shin", 0F, 13F, 0F);
+		PartDefinition drape = bone(hips, "drape", 0F, 1F, -7F);
+		PartDefinition cape = bone(chest, "cape", 0F, -17F, 8F);
+		PartDefinition cape2 = bone(cape, "cape2", 0F, 14F, 1F);
+		PartDefinition orbit1 = bone(root, "orbit1", 0F, 0F, 0F);
+		PartDefinition orbit2 = bone(root, "orbit2", 0F, 0F, 0F);
+		PartDefinition orbit3 = bone(root, "orbit3", 0F, 0F, 0F);
+		PartDefinition orbit4 = bone(root, "orbit4", 0F, 0F, 0F);
+		box(hips, 0, 160, 54, 0F, 0.5F, 0F, 18, 7, 12, 0F, 0F, 0F);
+		box(hips, 1, 0, 93, 0F, -2.5F, 0F, 20, 3, 14, 0F, 0F, 0F);
+		box(hips, 2, 152, 139, 0F, -2.5F, -7F, 6, 5, 2, 0F, 0F, 0F);
+		box(hips, 3, 50, 126, 7.5F, 4F, -7F, 7, 10, 2, -0.175F, -0.209F, -0.105F);
+		box(hips, 4, 50, 126, -7.5F, 4F, -7F, 7, 10, 2, -0.175F, 0.209F, 0.105F);
+		box(hips, 5, 220, 54, 10F, 4F, 0.5F, 2, 10, 9, 0F, 0F, -0.175F);
+		box(hips, 6, 220, 54, -10F, 4F, 0.5F, 2, 10, 9, 0F, 0F, 0.175F);
+		box(drape, 7, 142, 93, 0F, 7.5F, -0.5F, 6, 15, 1, 0F, 0F, 0F);
+		box(chest, 8, 0, 0, 0F, -8.5F, 0F, 24, 17, 14, 0F, 0F, 0F);
+		box(chest, 9, 156, 93, 0F, -0.5F, -0.5F, 18, 5, 11, 0F, 0F, 0F);
+		box(chest, 10, 0, 54, 0F, -18F, 3F, 22, 8, 12, -0.14F, 0F, 0F);
+		box(chest, 11, 192, 110, 7F, -12.5F, -8F, 12, 9, 4, 0.14F, -0.209F, 0.07F);
+		box(chest, 12, 224, 110, -7F, -12.5F, -8F, 12, 9, 4, 0.14F, 0.209F, -0.07F);
+		box(chest, 13, 168, 139, 8.5F, -6.5F, -7F, 9, 3, 4, 0F, -0.244F, 0.244F);
+		box(chest, 14, 168, 139, -8.5F, -6.5F, -7F, 9, 3, 4, 0F, 0.244F, -0.244F);
+		box(chest, 15, 14, 148, 7F, -4F, -6F, 8, 2, 4, 0F, -0.244F, 0.279F);
+		box(chest, 16, 14, 148, -7F, -4F, -6F, 8, 2, 4, 0F, 0.244F, -0.279F);
+		box(chest, 17, 118, 126, 0F, -10F, -10.5F, 8, 8, 3, 0F, 0F, 0F);
+		box(chest, 18, 118, 110, 5F, -10F, -10F, 2, 10, 4, 0F, 0F, 0F);
+		box(chest, 19, 118, 110, -5F, -10F, -10F, 2, 10, 4, 0F, 0F, 0F);
+		box(chest, 20, 38, 148, 0F, -15F, -10F, 8, 2, 4, 0F, 0F, 0F);
+		box(chest, 21, 38, 148, 0F, -5F, -10F, 8, 2, 4, 0F, 0F, 0F);
+		box(chest, 22, 48, 74, 6F, -26F, 6F, 6, 12, 6, -0.244F, 0.14F, 0.175F);
+		box(chest, 23, 72, 74, -6F, -26F, 6F, 6, 12, 6, -0.244F, -0.14F, -0.175F);
+		box(chest, 24, 62, 148, 5F, -34F, 2F, 2, 4, 2, -0.244F, 0.14F, 0.175F);
+		box(chest, 25, 62, 148, -5F, -34F, 2F, 2, 4, 2, -0.244F, -0.14F, -0.175F);
+		box(chest, 26, 62, 148, 8F, -33F, 2F, 2, 4, 2, -0.244F, 0.14F, 0.244F);
+		box(chest, 27, 62, 148, -8F, -33F, 2F, 2, 4, 2, -0.244F, -0.14F, -0.244F);
+		box(chest, 28, 96, 110, 0F, -25F, 8.5F, 6, 10, 5, -0.349F, 0F, 0F);
+		box(chest, 29, 68, 126, 9.85F, -14.053F, 6.51F, 2, 6, 6, -0.53F, 0.155F, -0.239F);
+		box(chest, 30, 68, 126, -9.85F, -14.053F, 6.51F, 2, 6, 6, -0.53F, -0.155F, 0.239F);
+		box(chest, 31, 48, 139, 6.525F, -17.525F, 4.902F, 4, 3, 5, 0.081F, 0.118F, 0.047F);
+		box(chest, 32, 48, 139, -6.525F, -17.525F, 4.902F, 4, 3, 5, 0.081F, -0.118F, -0.047F);
+		box(chest, 33, 48, 139, 7.503F, -20.939F, 7.903F, 4, 3, 5, -0.209F, -0.683F, 0.077F);
+		box(chest, 34, 48, 139, -7.503F, -20.939F, 7.903F, 4, 3, 5, -0.209F, 0.683F, -0.077F);
+		box(chest, 35, 194, 139, 10.742F, -16.875F, 8.925F, 3, 4, 3, -0.491F, -0.177F, 0.457F);
+		box(chest, 36, 194, 139, -10.742F, -16.875F, 8.925F, 3, 4, 3, -0.491F, 0.177F, -0.457F);
+		box(chest, 37, 170, 148, 8.532F, -19.066F, 0.917F, 6, 2, 2, -0.549F, -0.43F, 0.066F);
+		box(chest, 38, 170, 148, -8.532F, -19.066F, 0.917F, 6, 2, 2, -0.549F, 0.43F, -0.066F);
+		box(chest, 39, 66, 139, 10.999F, -21.778F, 3.839F, 2, 6, 2, -0.498F, -0.597F, -0.072F);
+		box(chest, 40, 66, 139, -10.999F, -21.778F, 3.839F, 2, 6, 2, -0.498F, 0.597F, 0.072F);
+		box(chest, 41, 70, 148, 6.526F, -14.569F, 2.793F, 5, 2, 4, -0.485F, 0.288F, -0.288F);
+		box(chest, 42, 70, 148, -6.526F, -14.569F, 2.793F, 5, 2, 4, -0.485F, -0.288F, 0.288F);
+		box(chest, 43, 186, 148, 5.813F, -21.081F, 1.73F, 5, 2, 2, 0.537F, -0.34F, 0.302F);
+		box(chest, 44, 186, 148, -5.813F, -21.081F, 1.73F, 5, 2, 2, 0.537F, 0.34F, -0.302F);
+		box(chest, 45, 106, 148, 4.144F, -22.523F, 6.138F, 2, 3, 2, -0.099F, -0.687F, 0.525F);
+		box(chest, 46, 106, 148, -4.144F, -22.523F, 6.138F, 2, 3, 2, -0.099F, 0.687F, -0.525F);
+		box(chest, 47, 206, 139, 2.601F, -19.03F, 2.324F, 2, 3, 4, 0.549F, 0.189F, -0.332F);
+		box(chest, 48, 206, 139, -2.601F, -19.03F, 2.324F, 2, 3, 4, 0.549F, -0.189F, 0.332F);
+		box(chest, 49, 0, 139, 5.877F, -19.583F, 6.433F, 3, 4, 5, 0.159F, -0.528F, 0.361F);
+		box(chest, 50, 0, 139, -5.877F, -19.583F, 6.433F, 3, 4, 5, 0.159F, 0.528F, -0.361F);
+		box(chest, 51, 218, 139, 5.817F, -21.024F, 7.164F, 5, 4, 3, 0.56F, 0.422F, 0.358F);
+		box(chest, 52, 218, 139, -5.817F, -21.024F, 7.164F, 5, 4, 3, 0.56F, -0.422F, -0.358F);
+		box(head, 53, 68, 54, 0F, -4F, -1F, 10, 10, 10, 0F, 0F, 0F);
+		box(head, 54, 68, 93, 0F, -8.5F, -1F, 12, 5, 12, 0F, 0F, 0F);
+		box(head, 55, 114, 148, 0F, -6F, -6.5F, 12, 2, 3, 0.175F, 0F, 0F);
+		box(head, 56, 130, 110, 0F, -6F, -7F, 2, 12, 2, 0F, 0F, 0F);
+		box(head, 57, 200, 148, 2.5F, -4F, -6F, 3, 2, 2, 0F, 0F, 0F);
+		box(head, 58, 200, 148, -2.5F, -4F, -6F, 3, 2, 2, 0F, 0F, 0F);
+		box(head, 59, 84, 126, 5.5F, -2F, -4F, 3, 6, 6, 0F, -0.14F, 0F);
+		box(head, 60, 84, 126, -5.5F, -2F, -4F, 3, 6, 6, 0F, 0.14F, 0F);
+		box(head, 61, 116, 93, 0F, -13F, -0.5F, 2, 6, 11, -0.14F, 0F, 0F);
+		box(head, 62, 140, 126, 6.5F, -9.5F, 0F, 3, 7, 4, -0.279F, 0F, 0.419F);
+		box(head, 63, 140, 126, -6.5F, -9.5F, 0F, 3, 7, 4, -0.279F, 0F, -0.419F);
+		box(jaw, 64, 154, 126, 0F, 2F, -1.5F, 8, 4, 7, 0F, 0F, 0F);
+		box(jaw, 65, 88, 148, 3F, 0F, -5F, 2, 4, 2, 0.14F, 0F, 0.105F);
+		box(jaw, 66, 88, 148, -3F, 0F, -5F, 2, 4, 2, 0.14F, 0F, -0.105F);
+		box(jaw, 67, 74, 139, 0F, 5.5F, -4.5F, 4, 5, 3, 0.14F, 0F, 0F);
+		box(lArm, 68, 76, 0, 0F, 5.5F, 0F, 8, 17, 8, 0F, 0F, 0F);
+		box(rArm, 69, 76, 0, 0F, 5.5F, 0F, 8, 17, 8, 0F, 0F, 0F);
+		box(lArm, 70, 108, 0, 0.5F, -4.5F, 0F, 15, 7, 18, 0F, 0F, 0.209F);
+		box(rArm, 71, 108, 0, -0.5F, -4.5F, 0F, 15, 7, 18, 0F, 0F, -0.209F);
+		box(lArm, 72, 108, 54, 0F, -9F, 0F, 12, 6, 14, 0F, 0F, 0.279F);
+		box(rArm, 73, 108, 54, 0F, -9F, 0F, 12, 6, 14, 0F, 0F, -0.279F);
+		box(lArm, 74, 0, 31, 2F, -0.5F, 0F, 14, 5, 18, 0F, 0F, 0.349F);
+		box(rArm, 75, 0, 31, -2F, -0.5F, 0F, 14, 5, 18, 0F, 0F, -0.349F);
+		box(lArm, 76, 184, 126, 1.5F, -13F, -1.5F, 3, 8, 3, 0.175F, 0F, 0.419F);
+		box(rArm, 77, 184, 126, -1.5F, -13F, -1.5F, 3, 8, 3, 0.175F, 0F, -0.419F);
+		box(lArm, 78, 196, 126, 5.5F, -10.5F, 3.5F, 3, 7, 3, -0.279F, 0F, 0.593F);
+		box(rArm, 79, 196, 126, -5.5F, -10.5F, 3.5F, 3, 7, 3, -0.279F, 0F, -0.593F);
+		box(lArm, 80, 0, 126, 0F, 7.5F, 0F, 10, 3, 10, 0F, 0F, 0F);
+		box(rArm, 81, 0, 126, 0F, 7.5F, 0F, 10, 3, 10, 0F, 0F, 0F);
+		box(lArm, 82, 88, 139, -2.056F, 7.353F, -1.211F, 5, 3, 5, -0.107F, -0.434F, 0.325F);
+		box(rArm, 83, 88, 139, 2.056F, 7.353F, -1.211F, 5, 3, 5, -0.107F, 0.434F, -0.325F);
+		box(lArm, 84, 208, 126, -2.535F, 9.683F, 2.329F, 4, 5, 5, -0.159F, 0.364F, 0.139F);
+		box(rArm, 85, 208, 126, 2.535F, 9.683F, 2.329F, 4, 5, 5, -0.159F, -0.364F, -0.139F);
+		box(lArm, 86, 16, 139, 1.206F, 2.36F, 2.474F, 3, 5, 4, 0.465F, -0.527F, 0.428F);
+		box(rArm, 87, 16, 139, -1.206F, 2.36F, 2.474F, 3, 5, 4, 0.465F, 0.527F, -0.428F);
+		box(lArm, 88, 144, 148, -2.521F, 11.642F, 4F, 5, 2, 3, 0.015F, -0.08F, 0.333F);
+		box(rArm, 89, 144, 148, 2.521F, 11.642F, 4F, 5, 2, 3, 0.015F, 0.08F, -0.333F);
+		box(lArm, 90, 108, 139, 6.75F, -11.382F, 4.266F, 4, 4, 4, 0.268F, -0.422F, 0.556F);
+		box(rArm, 91, 108, 139, -6.75F, -11.382F, 4.266F, 4, 4, 4, 0.268F, 0.422F, -0.556F);
+		box(lArm, 92, 160, 148, 2.034F, -11.265F, 5.075F, 2, 2, 3, 0.443F, 0.172F, 0.369F);
+		box(rArm, 93, 160, 148, -2.034F, -11.265F, 5.075F, 2, 2, 3, 0.443F, -0.172F, -0.369F);
+		box(lArm, 94, 234, 139, 2.523F, -10.016F, 4.957F, 3, 3, 4, 0.509F, 0.474F, -0.377F);
+		box(rArm, 95, 234, 139, -2.523F, -10.016F, 4.957F, 3, 3, 4, 0.509F, -0.474F, 0.377F);
+		box(lFore, 96, 214, 0, 0F, 5F, 0F, 10, 14, 10, 0F, 0F, 0F);
+		box(rFore, 97, 214, 0, 0F, 5F, 0F, 10, 14, 10, 0F, 0F, 0F);
+		box(lFore, 98, 64, 31, 0.5F, 7.5F, 0F, 13, 9, 14, 0F, 0F, 0.052F);
+		box(rFore, 99, 64, 31, -0.5F, 7.5F, 0F, 13, 9, 14, 0F, 0F, -0.052F);
+		box(lFore, 100, 96, 74, 0.5F, 6F, 0F, 15, 2, 16, 0F, 0F, 0.052F);
+		box(rFore, 101, 96, 74, -0.5F, 6F, 0F, 15, 2, 16, 0F, 0F, -0.052F);
+		box(lFore, 102, 158, 74, 0.5F, 10F, 0F, 15, 2, 16, 0F, 0F, 0.052F);
+		box(rFore, 103, 158, 74, -0.5F, 10F, 0F, 15, 2, 16, 0F, 0F, -0.052F);
+		box(lFore, 104, 0, 74, 0F, 15.5F, 0F, 12, 7, 12, 0F, 0F, 0F);
+		box(rFore, 105, 0, 74, 0F, 15.5F, 0F, 12, 7, 12, 0F, 0F, 0F);
+		box(lFore, 106, 102, 126, -4.5F, 20.5F, -4.5F, 3, 7, 5, 0.209F, 0F, 0.131F);
+		box(rFore, 107, 102, 126, 4.5F, 20.5F, -4.5F, 3, 7, 5, 0.209F, 0F, -0.131F);
+		box(lFore, 108, 102, 126, -1.5F, 20.5F, -4.5F, 3, 7, 5, 0.209F, 0F, 0.044F);
+		box(rFore, 109, 102, 126, 1.5F, 20.5F, -4.5F, 3, 7, 5, 0.209F, 0F, -0.044F);
+		box(lFore, 110, 102, 126, 1.5F, 20.5F, -4.5F, 3, 7, 5, 0.209F, 0F, -0.044F);
+		box(rFore, 111, 102, 126, -1.5F, 20.5F, -4.5F, 3, 7, 5, 0.209F, 0F, 0.044F);
+		box(lFore, 112, 102, 126, 4.5F, 20.5F, -4.5F, 3, 7, 5, 0.209F, 0F, -0.131F);
+		box(rFore, 113, 102, 126, -4.5F, 20.5F, -4.5F, 3, 7, 5, 0.209F, 0F, 0.131F);
+		box(lFore, 114, 140, 126, -6.5F, 17.5F, -3F, 3, 7, 4, 0.244F, 0F, -0.279F);
+		box(rFore, 115, 140, 126, 6.5F, 17.5F, -3F, 3, 7, 4, 0.244F, 0F, 0.279F);
+		box(lFore, 116, 138, 110, 7F, 4F, 0F, 4, 8, 6, 0F, 0F, -0.314F);
+		box(rFore, 117, 138, 110, -7F, 4F, 0F, 4, 8, 6, 0F, 0F, 0.314F);
+		box(lLeg, 118, 174, 0, 0F, 6.5F, 0F, 10, 15, 10, 0F, 0F, 0F);
+		box(rLeg, 119, 174, 0, 0F, 6.5F, 0F, 10, 15, 10, 0F, 0F, 0F);
+		box(lLeg, 120, 192, 110, 0F, 5.5F, -5F, 12, 9, 4, -0.087F, 0F, 0F);
+		box(rLeg, 121, 192, 110, 0F, 5.5F, -5F, 12, 9, 4, -0.087F, 0F, 0F);
+		box(lLeg, 122, 226, 126, 0F, 14F, -6F, 8, 6, 4, 0.14F, 0F, 0F);
+		box(rLeg, 123, 226, 126, 0F, 14F, -6F, 8, 6, 4, 0.14F, 0F, 0F);
+		box(lShin, 124, 118, 31, 0F, 6F, 0F, 10, 12, 10, 0F, 0F, 0F);
+		box(rShin, 125, 118, 31, 0F, 6F, 0F, 10, 12, 10, 0F, 0F, 0F);
+		box(lShin, 126, 158, 110, 0F, 6.5F, -4.5F, 12, 9, 5, 0.105F, 0F, 0F);
+		box(rShin, 127, 158, 110, 0F, 6.5F, -4.5F, 12, 9, 5, 0.105F, 0F, 0F);
+		box(lShin, 128, 40, 126, 0F, 6F, -7.5F, 2, 10, 3, 0.105F, 0F, 0F);
+		box(rShin, 129, 40, 126, 0F, 6F, -7.5F, 2, 10, 3, 0.105F, 0F, 0F);
+		box(lShin, 130, 158, 31, 0F, 13.5F, -0.5F, 14, 5, 17, 0F, 0F, 0F);
+		box(rShin, 131, 158, 31, 0F, 13.5F, -0.5F, 14, 5, 17, 0F, 0F, 0F);
+		box(lShin, 132, 30, 139, -5F, 14F, -9.5F, 4, 4, 5, 0F, 0.105F, 0F);
+		box(rShin, 133, 30, 139, 5F, 14F, -9.5F, 4, 4, 5, 0F, -0.105F, 0F);
+		box(lShin, 134, 30, 139, 0F, 14F, -9.5F, 4, 4, 5, 0F, 0F, 0F);
+		box(rShin, 135, 30, 139, 0F, 14F, -9.5F, 4, 4, 5, 0F, 0F, 0F);
+		box(lShin, 136, 30, 139, 5F, 14F, -9.5F, 4, 4, 5, 0F, -0.105F, 0F);
+		box(rShin, 137, 30, 139, -5F, 14F, -9.5F, 4, 4, 5, 0F, 0.105F, 0F);
+		box(lShin, 138, 124, 139, 3.839F, 8.173F, 3.344F, 3, 3, 5, -0.2F, -0.603F, 0.037F);
+		box(rShin, 139, 124, 139, -3.839F, 8.173F, 3.344F, 3, 3, 5, -0.2F, 0.603F, -0.037F);
+		box(lShin, 140, 96, 148, 5.349F, 5.605F, -0.418F, 2, 3, 3, -0.307F, 0.214F, 0.154F);
+		box(rShin, 141, 96, 148, -5.349F, 5.605F, -0.418F, 2, 3, 3, -0.307F, -0.214F, -0.154F);
+		box(lShin, 142, 0, 148, 2.399F, 8.709F, 1.12F, 3, 3, 4, 0.388F, 0.532F, -0.532F);
+		box(rShin, 143, 0, 148, -2.399F, 8.709F, 1.12F, 3, 3, 4, 0.388F, -0.532F, 0.532F);
+		box(lShin, 144, 140, 139, 5.142F, 11.214F, -0.686F, 3, 5, 3, -0.28F, 0.224F, 0.541F);
+		box(rShin, 145, 140, 139, -5.142F, 11.214F, -0.686F, 3, 5, 3, -0.28F, -0.224F, -0.541F);
+		box(cape, 146, 0, 110, 0F, 7.5F, 0.5F, 22, 15, 1, 0F, 0F, 0F);
+		box(cape2, 147, 46, 110, 0F, 7.5F, 0.5F, 24, 15, 1, 0F, 0F, 0F);
 		return LayerDefinition.create(mesh, 256, 256);
 	}
 
 	private static LayerDefinition calderaForgemaster() {
 		MeshDefinition mesh = new MeshDefinition();
 		PartDefinition root = mesh.getRoot();
-		PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
-				.texOffs(0, 0).addBox(-12, -20, -8, 24, 20, 16)
-				.texOffs(28, 63).addBox(-7, -15, -9, 14, 11, 3)
-				.texOffs(126, 63).addBox(-9, -17, -10, 18, 2, 3)
-				.texOffs(126, 63).addBox(-9, -4, -10, 18, 2, 3)
-				.texOffs(106, 36).addBox(4, -36, 3, 6, 18, 6)
-				.texOffs(110, 63).addBox(5, -38, 4, 4, 3, 4)
-				.texOffs(162, 36).addBox(9, -24, -7, 10, 8, 14)
-				.texOffs(106, 36).addBox(-10, -36, 3, 6, 18, 6)
-				.texOffs(110, 63).addBox(-9, -38, 4, 4, 3, 4)
-				.texOffs(162, 36).addBox(-19, -24, -7, 10, 8, 14), PartPose.offset(0, -10, 0));
-		body.addOrReplaceChild("head", CubeListBuilder.create()
-				.texOffs(210, 36).addBox(-5, -9, -6, 10, 10, 10)
-				.texOffs(0, 63).addBox(-1, -14, -7, 2, 7, 12)
-				.texOffs(168, 63).addBox(-6, -4, -7, 12, 2, 3), PartPose.offset(0, -20, -4));
-		body.addOrReplaceChild("left_arm", CubeListBuilder.create()
-				.texOffs(130, 36).addBox(-4, -2, -4, 8, 16, 8)
-				.texOffs(204, 0).addBox(-5, 12, -5, 10, 18, 10)
-				.texOffs(86, 63).addBox(-3, 28, -3, 6, 3, 6), PartPose.offset(17, -17, 0));
-		body.addOrReplaceChild("right_arm", CubeListBuilder.create()
-				.texOffs(80, 0).addBox(-4, -2, -4, 8, 22, 8)
-				.texOffs(54, 36).addBox(-2, 18, -16, 4, 4, 22)
-				.texOffs(0, 36).addBox(-7, 13, -28, 14, 14, 13)
-				.texOffs(62, 63).addBox(-5, 15, -29, 10, 10, 2), PartPose.offset(-17, -17, 0));
-		root.addOrReplaceChild("left_leg", CubeListBuilder.create()
-				.texOffs(112, 0).addBox(-5, 0, -5, 10, 20, 10)
-				.texOffs(152, 0).addBox(-6, 19, -7, 12, 15, 14), PartPose.offset(6, -10, 0));
-		root.addOrReplaceChild("right_leg", CubeListBuilder.create()
-				.texOffs(112, 0).addBox(-5, 0, -5, 10, 20, 10)
-				.texOffs(152, 0).addBox(-6, 19, -7, 12, 15, 14), PartPose.offset(-6, -10, 0));
-		root.addOrReplaceChild("orbit1", CubeListBuilder.create(), PartPose.offset(0, 0, 0));
-		root.addOrReplaceChild("orbit2", CubeListBuilder.create(), PartPose.offset(0, 0, 0));
-		root.addOrReplaceChild("orbit3", CubeListBuilder.create(), PartPose.offset(0, 0, 0));
-		root.addOrReplaceChild("orbit4", CubeListBuilder.create(), PartPose.offset(0, 0, 0));
+		PartDefinition hips = bone(root, "hips", 0F, -8F, 0F);
+		PartDefinition chest = bone(hips, "chest", 0F, -4F, 0F);
+		PartDefinition head = bone(chest, "head", 0F, -18F, -6F);
+		PartDefinition jaw = bone(head, "jaw", 0F, 2F, -2F);
+		PartDefinition lArm = bone(chest, "l_arm", 16F, -14F, 0F);
+		PartDefinition lFore = bone(lArm, "l_fore", 1F, 14F, 0F);
+		PartDefinition rArm = bone(chest, "r_arm", -16F, -14F, 0F);
+		PartDefinition rFore = bone(rArm, "r_fore", -1F, 14F, 0F);
+		PartDefinition lLeg = bone(root, "l_leg", 6F, -7F, 0F);
+		PartDefinition lShin = bone(lLeg, "l_shin", 0.5F, 15F, 0F);
+		PartDefinition rLeg = bone(root, "r_leg", -6F, -7F, 0F);
+		PartDefinition rShin = bone(rLeg, "r_shin", -0.5F, 15F, 0F);
+		PartDefinition drape = bone(hips, "drape", 0F, 0F, -7F);
+		PartDefinition cape = bone(chest, "cape", 0F, 2F, 8F);
+		PartDefinition cape2 = bone(cape, "cape2", 0F, 12F, 0F);
+		PartDefinition orbit1 = bone(root, "orbit1", 0F, 0F, 0F);
+		PartDefinition orbit2 = bone(root, "orbit2", 0F, 0F, 0F);
+		PartDefinition orbit3 = bone(root, "orbit3", 0F, 0F, 0F);
+		PartDefinition orbit4 = bone(root, "orbit4", 0F, 0F, 0F);
+		box(hips, 0, 0, 106, 0F, 0.5F, 0F, 16, 7, 12, 0F, 0F, 0F);
+		box(hips, 1, 176, 106, 0F, -3F, 0F, 18, 4, 14, 0F, 0F, 0F);
+		box(hips, 2, 106, 172, 0F, -3F, -7.5F, 6, 6, 3, 0F, 0F, 0F);
+		box(hips, 3, 168, 172, 7F, -1.5F, -7.5F, 4, 5, 3, 0F, -0.175F, 0F);
+		box(hips, 4, 168, 172, -7F, -1.5F, -7.5F, 4, 5, 3, 0F, 0.175F, 0F);
+		box(drape, 5, 0, 125, 0F, 8.5F, -0.5F, 14, 17, 1, 0F, 0F, 0F);
+		box(hips, 6, 208, 38, 9F, 3.5F, 0F, 2, 11, 10, 0F, 0F, -0.209F);
+		box(hips, 7, 232, 38, -9F, 3.5F, 0F, 2, 11, 10, 0F, 0F, 0.209F);
+		box(chest, 8, 132, 0, 0F, -9F, -0.5F, 24, 18, 15, 0F, 0F, 0F);
+		box(chest, 9, 56, 143, 0F, -8.5F, -8F, 14, 11, 4, 0F, 0F, 0F);
+		box(chest, 10, 92, 143, -6F, -8.5F, -10F, 2, 13, 2, 0F, 0F, 0F);
+		box(chest, 11, 92, 143, -3F, -8.5F, -10F, 2, 13, 2, 0F, 0F, 0F);
+		box(chest, 12, 92, 143, 0F, -8.5F, -10F, 2, 13, 2, 0F, 0F, 0F);
+		box(chest, 13, 92, 143, 3F, -8.5F, -10F, 2, 13, 2, 0F, 0F, 0F);
+		box(chest, 14, 92, 143, 6F, -8.5F, -10F, 2, 13, 2, 0F, 0F, 0F);
+		box(chest, 15, 182, 172, 0F, -15.5F, -8.5F, 18, 3, 5, 0F, 0F, 0F);
+		box(chest, 16, 0, 183, 0F, -1.5F, -8.5F, 18, 3, 5, 0F, 0F, 0F);
+		box(chest, 17, 56, 106, 8.5F, -9F, -8.5F, 3, 14, 5, 0F, 0F, 0F);
+		box(chest, 18, 72, 106, -8.5F, -9F, -8.5F, 3, 14, 5, 0F, 0F, 0F);
+		box(chest, 19, 68, 38, 11F, -9F, -2.5F, 4, 12, 13, 0F, -0.244F, 0F);
+		box(chest, 20, 102, 38, -11F, -9F, -2.5F, 4, 12, 13, 0F, 0.244F, 0F);
+		box(chest, 21, 30, 125, 0F, -19F, 1F, 20, 6, 12, -0.175F, 0F, 0F);
+		box(chest, 22, 210, 0, 6.5F, -30F, 7.5F, 7, 20, 7, -0.175F, 0F, 0.122F);
+		box(chest, 23, 0, 38, -6.5F, -30F, 7.5F, 7, 20, 7, -0.175F, 0F, -0.122F);
+		box(chest, 24, 68, 159, 6.5F, -38.5F, 7.5F, 9, 3, 9, -0.175F, 0F, 0.122F);
+		box(chest, 25, 104, 159, -6.5F, -38.5F, 7.5F, 9, 3, 9, -0.175F, 0F, -0.122F);
+		box(chest, 26, 100, 183, 6.5F, -41F, 6.5F, 5, 2, 5, -0.175F, 0F, 0.122F);
+		box(chest, 27, 100, 183, -6.5F, -41F, 6.5F, 5, 2, 5, -0.175F, 0F, -0.122F);
+		box(chest, 28, 216, 159, 6.5F, -29F, 8.5F, 9, 2, 9, -0.175F, 0F, 0.122F);
+		box(chest, 29, 216, 159, -6.5F, -29F, 8.5F, 9, 2, 9, -0.175F, 0F, -0.122F);
+		box(chest, 30, 88, 106, 0F, -9.5F, 9F, 16, 13, 6, 0F, 0F, 0F);
+		box(chest, 31, 0, 172, 0F, -9.5F, 12F, 10, 9, 2, 0F, 0F, 0F);
+		box(chest, 32, 132, 106, 10.5F, -10F, 6.5F, 3, 16, 3, 0F, 0F, -0.14F);
+		box(chest, 33, 132, 106, -10.5F, -10F, 6.5F, 3, 16, 3, 0F, 0F, 0.14F);
+		box(head, 34, 0, 86, 0F, -4F, -1F, 10, 10, 10, 0F, 0F, 0F);
+		box(head, 35, 174, 183, 0F, -3F, -6F, 12, 2, 4, 0F, 0F, 0F);
+		box(head, 36, 224, 183, 2.5F, -6F, -6F, 3, 2, 2, 0F, 0F, 0F);
+		box(head, 37, 224, 183, -2.5F, -6F, -6F, 3, 2, 2, 0F, 0F, 0F);
+		box(head, 38, 0, 65, 0F, -11F, -0.5F, 2, 8, 13, -0.105F, 0F, 0F);
+		box(head, 39, 124, 172, 7.5F, -8F, -1.5F, 5, 4, 5, 0F, 0F, -0.349F);
+		box(head, 40, 124, 172, -7.5F, -8F, -1.5F, 5, 4, 5, 0F, 0F, 0.349F);
+		box(head, 41, 24, 172, 9.5F, -12F, -2.5F, 3, 8, 3, 0.175F, 0F, 0.175F);
+		box(head, 42, 24, 172, -9.5F, -12F, -2.5F, 3, 8, 3, 0.175F, 0F, -0.175F);
+		box(head, 43, 46, 183, 10F, -18F, -4F, 2, 6, 2, 0.419F, 0F, -0.14F);
+		box(head, 44, 46, 183, -10F, -18F, -4F, 2, 6, 2, 0.419F, 0F, 0.14F);
+		box(jaw, 45, 140, 159, 0F, 2F, -2F, 10, 4, 8, 0F, 0F, 0F);
+		box(jaw, 46, 120, 183, -3.5F, 0.5F, -6F, 1, 5, 2, 0F, 0F, 0F);
+		box(jaw, 47, 120, 183, -1.5F, 0.5F, -6F, 1, 5, 2, 0F, 0F, 0F);
+		box(jaw, 48, 120, 183, 0.5F, 0.5F, -6F, 1, 5, 2, 0F, 0F, 0F);
+		box(jaw, 49, 120, 183, 2.5F, 0.5F, -6F, 1, 5, 2, 0F, 0F, 0F);
+		box(jaw, 50, 230, 143, 0F, 6.5F, -5F, 8, 9, 4, 0.209F, 0F, 0F);
+		box(jaw, 51, 36, 172, 2.5F, 10F, -5.5F, 3, 8, 3, 0.244F, 0F, 0.14F);
+		box(jaw, 52, 36, 172, -2.5F, 10F, -5.5F, 3, 8, 3, 0.244F, 0F, -0.14F);
+		box(lArm, 53, 176, 38, 0F, 5.5F, 0F, 8, 15, 8, 0F, 0F, 0F);
+		box(rArm, 54, 176, 38, 0F, 5.5F, 0F, 8, 15, 8, 0F, 0F, 0F);
+		box(lArm, 55, 30, 65, 0.5F, -3.5F, 0F, 13, 7, 14, 0F, 0F, 0.175F);
+		box(rArm, 56, 30, 65, -0.5F, -3.5F, 0F, 13, 7, 14, 0F, 0F, -0.175F);
+		box(lArm, 57, 154, 125, 0.5F, -7.5F, 0F, 11, 5, 12, 0F, 0F, 0.244F);
+		box(rArm, 58, 154, 125, -0.5F, -7.5F, 0F, 11, 5, 12, 0F, 0F, -0.244F);
+		box(lArm, 59, 94, 125, 1F, 0F, 0F, 14, 2, 16, 0F, 0F, 0.209F);
+		box(rArm, 60, 94, 125, -1F, 0F, 0F, 14, 2, 16, 0F, 0F, -0.209F);
+		box(lArm, 61, 126, 183, -2F, -10.5F, -4F, 2, 5, 2, 0F, 0F, 0.244F);
+		box(rArm, 62, 126, 183, 2F, -10.5F, -4F, 2, 5, 2, 0F, 0F, -0.244F);
+		box(lArm, 63, 126, 183, 1F, -10.5F, -1F, 2, 5, 2, 0F, 0F, 0.244F);
+		box(rArm, 64, 126, 183, -1F, -10.5F, -1F, 2, 5, 2, 0F, 0F, -0.244F);
+		box(lArm, 65, 126, 183, 4F, -10.5F, 2F, 2, 5, 2, 0F, 0F, 0.244F);
+		box(rArm, 66, 126, 183, -4F, -10.5F, 2F, 2, 5, 2, 0F, 0F, -0.244F);
+		box(lArm, 67, 176, 159, 0F, 7F, 0F, 10, 2, 10, 0F, 0F, 0F);
+		box(rArm, 68, 176, 159, 0F, 7F, 0F, 10, 2, 10, 0F, 0F, 0F);
+		box(lFore, 69, 144, 106, 0F, 4.5F, 0F, 8, 11, 8, 0F, 0F, 0F);
+		box(rFore, 70, 144, 106, 0F, 4.5F, 0F, 8, 11, 8, 0F, 0F, 0F);
+		box(lFore, 71, 84, 65, 0.5F, 5.5F, 0F, 11, 9, 12, 0F, 0F, 0F);
+		box(rFore, 72, 84, 65, -0.5F, 5.5F, 0F, 11, 9, 12, 0F, 0F, 0F);
+		box(lFore, 73, 136, 38, 0F, 16F, 0F, 10, 14, 10, 0F, 0F, 0F);
+		box(lFore, 74, 148, 143, 0F, 13F, 0F, 12, 2, 12, 0F, 0F, 0F);
+		box(lFore, 75, 100, 143, 0F, 21.5F, 0F, 12, 3, 12, 0F, 0F, 0F);
+		box(lFore, 76, 144, 172, 0F, 22.5F, 0F, 6, 3, 6, 0F, 0F, 0F);
+		box(lFore, 77, 200, 125, 5.5F, 14.5F, 0F, 3, 13, 4, 0F, 0F, -0.105F);
+		box(rFore, 78, 214, 125, 0F, 12.5F, 0F, 10, 7, 10, 0F, 0F, 0F);
+		box(rFore, 79, 48, 172, -4F, 16F, -3.5F, 2, 6, 5, 0.524F, 0F, 0F);
+		box(rFore, 80, 48, 172, -1F, 16F, -3.5F, 2, 6, 5, 0.524F, 0F, 0F);
+		box(rFore, 81, 48, 172, 2F, 16F, -3.5F, 2, 6, 5, 0.524F, 0F, 0F);
+		box(rFore, 82, 48, 172, 5F, 16F, -3.5F, 2, 6, 5, 0.524F, 0F, 0F);
+		box(rFore, 83, 0, 0, 0F, 14F, -3F, 4, 4, 34, 0F, 0F, 0F);
+		box(rFore, 84, 106, 172, 0F, 14F, -10.5F, 6, 6, 3, 0F, 0F, 0F);
+		box(rFore, 85, 62, 172, 0F, 14F, 12F, 6, 6, 4, 0F, 0F, 0F);
+		box(rFore, 86, 76, 0, 0F, 14F, -26F, 14, 20, 14, 0F, 0F, 0F);
+		box(rFore, 87, 40, 86, 0F, 5F, -26F, 16, 4, 16, 0F, 0F, 0F);
+		box(rFore, 88, 40, 86, 0F, 23F, -26F, 16, 4, 16, 0F, 0F, 0F);
+		box(rFore, 89, 104, 86, 0F, 14F, -26F, 16, 8, 12, 0F, 0F, 0F);
+		box(rFore, 90, 0, 143, 0F, 13.5F, -35.5F, 4, 9, 7, 0F, 0F, 0F);
+		box(lLeg, 91, 28, 38, 0F, 7.5F, 0F, 10, 17, 10, 0F, 0F, 0F);
+		box(rLeg, 92, 28, 38, 0F, 7.5F, 0F, 10, 17, 10, 0F, 0F, 0F);
+		box(lLeg, 93, 22, 143, 0F, 6.5F, -4.5F, 12, 11, 5, -0.07F, 0F, 0F);
+		box(rLeg, 94, 22, 143, 0F, 6.5F, -4.5F, 12, 11, 5, -0.07F, 0F, 0F);
+		box(lLeg, 95, 82, 172, 0F, 16F, -6F, 8, 6, 4, 0.14F, 0F, 0F);
+		box(rLeg, 96, 82, 172, 0F, 16F, -6F, 8, 6, 4, 0.14F, 0F, 0F);
+		box(lShin, 97, 130, 65, 0F, 5.5F, 0F, 10, 11, 10, 0F, 0F, 0F);
+		box(rShin, 98, 130, 65, 0F, 5.5F, 0F, 10, 11, 10, 0F, 0F, 0F);
+		box(lShin, 99, 0, 159, 0F, 6F, -4.5F, 12, 8, 5, 0.087F, 0F, 0F);
+		box(rShin, 100, 0, 159, 0F, 6F, -4.5F, 12, 8, 5, 0.087F, 0F, 0F);
+		box(lShin, 101, 170, 65, 0F, 13F, -0.5F, 12, 6, 15, 0F, 0F, 0F);
+		box(rShin, 102, 170, 65, 0F, 13F, -0.5F, 12, 6, 15, 0F, 0F, 0F);
+		box(lShin, 103, 160, 86, 0F, 15F, -1F, 14, 2, 18, 0F, 0F, 0F);
+		box(rShin, 104, 160, 86, 0F, 15F, -1F, 14, 2, 18, 0F, 0F, 0F);
+		box(lShin, 105, 54, 183, 0F, 13F, -9F, 10, 4, 4, 0.244F, 0F, 0F);
+		box(rShin, 106, 54, 183, 0F, 13F, -9F, 10, 4, 4, 0.244F, 0F, 0F);
+		box(chest, 107, 134, 183, 9.74F, -18.599F, 1.795F, 2, 3, 4, -0.6F, -0.417F, 0.605F);
+		box(chest, 108, 134, 183, -9.74F, -18.599F, 1.795F, 2, 3, 4, -0.6F, 0.417F, -0.605F);
+		box(chest, 109, 82, 183, 7.185F, -19.553F, 2.252F, 4, 3, 5, 0.512F, -0.357F, 0.35F);
+		box(chest, 110, 82, 183, -7.185F, -19.553F, 2.252F, 4, 3, 5, 0.512F, 0.357F, -0.35F);
+		box(chest, 111, 146, 183, 5.761F, -20.188F, 4.192F, 5, 5, 2, -0.46F, 0.436F, 0.588F);
+		box(chest, 112, 146, 183, -5.761F, -20.188F, 4.192F, 5, 5, 2, -0.46F, -0.436F, -0.588F);
+		box(chest, 113, 206, 183, 10.966F, -21.726F, -0.597F, 5, 2, 4, 0.046F, 0.476F, 0.435F);
+		box(chest, 114, 206, 183, -10.966F, -21.726F, -0.597F, 5, 2, 4, 0.046F, -0.476F, -0.435F);
+		box(chest, 115, 160, 183, 6.068F, -18.882F, 5.906F, 4, 4, 3, 0.21F, -0.342F, -0.309F);
+		box(chest, 116, 160, 183, -6.068F, -18.882F, 5.906F, 4, 4, 3, 0.21F, 0.342F, 0.309F);
+		box(cape, 117, 34, 159, 0F, 6F, 0.5F, 16, 12, 1, 0F, 0F, 0F);
+		box(cape2, 118, 196, 143, 0F, 6.5F, 0.5F, 16, 13, 1, 0F, 0F, 0F);
 		return LayerDefinition.create(mesh, 256, 256);
 	}
 
 	private static LayerDefinition stormHerald() {
 		MeshDefinition mesh = new MeshDefinition();
 		PartDefinition root = mesh.getRoot();
-		PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
-				.texOffs(24, 0).addBox(-7, -14, -4, 14, 14, 8)
-				.texOffs(76, 0).addBox(-8, 0, -5, 16, 11, 10)
-				.texOffs(184, 0).addBox(-6, 11, -4, 12, 10, 8)
-				.texOffs(34, 24).addBox(-4, 21, -3, 8, 9, 6)
-				.texOffs(158, 24).addBox(-3, -11, -6, 6, 6, 3)
-				.texOffs(0, 24).addBox(5, -18, -5, 7, 6, 10)
-				.texOffs(0, 24).addBox(-12, -18, -5, 7, 6, 10), PartPose.offset(0, -14, 0));
-		body.addOrReplaceChild("head", CubeListBuilder.create()
-				.texOffs(128, 0).addBox(-5, -10, -5, 10, 10, 10)
-				.texOffs(62, 24).addBox(-1, -22, -1, 2, 13, 2)
-				.texOffs(70, 24).addBox(-6, -11, -6, 12, 3, 12)
-				.texOffs(118, 24).addBox(5, -18, -1, 2, 10, 2)
-				.texOffs(118, 24).addBox(-7, -18, -1, 2, 10, 2), PartPose.offset(0, -14, 0));
-		body.addOrReplaceChild("left_arm", CubeListBuilder.create()
-				.texOffs(0, 0).addBox(-3, 0, -3, 6, 18, 6)
-				.texOffs(126, 24).addBox(-4, 12, -4, 8, 4, 8)
-				.texOffs(176, 24).addBox(-2, 18, -2, 4, 5, 4), PartPose.offset(10, -13, 0));
-		body.addOrReplaceChild("right_arm", CubeListBuilder.create()
-				.texOffs(0, 0).addBox(-3, 0, -3, 6, 18, 6)
-				.texOffs(126, 24).addBox(-4, 12, -4, 8, 4, 8)
-				.texOffs(176, 24).addBox(-2, 18, -2, 4, 5, 4), PartPose.offset(-10, -13, 0));
-		root.addOrReplaceChild("left_leg", CubeListBuilder.create(), PartPose.offset(0, 0, 0));
-		root.addOrReplaceChild("right_leg", CubeListBuilder.create(), PartPose.offset(0, 0, 0));
-		root.addOrReplaceChild("orbit1", CubeListBuilder.create()
-				.texOffs(168, 0).addBox(-2, -8, -2, 4, 16, 4)
-				.texOffs(68, 0).addBox(-1, -10, -1, 2, 20, 2), PartPose.offset(0, -16, 0));
-		root.addOrReplaceChild("orbit2", CubeListBuilder.create()
-				.texOffs(168, 0).addBox(-2, -8, -2, 4, 16, 4)
-				.texOffs(68, 0).addBox(-1, -10, -1, 2, 20, 2), PartPose.offset(0, -16, 0));
-		root.addOrReplaceChild("orbit3", CubeListBuilder.create()
-				.texOffs(168, 0).addBox(-2, -8, -2, 4, 16, 4)
-				.texOffs(68, 0).addBox(-1, -10, -1, 2, 20, 2), PartPose.offset(0, -16, 0));
-		root.addOrReplaceChild("orbit4", CubeListBuilder.create()
-				.texOffs(168, 0).addBox(-2, -8, -2, 4, 16, 4)
-				.texOffs(68, 0).addBox(-1, -10, -1, 2, 20, 2), PartPose.offset(0, -16, 0));
-		return LayerDefinition.create(mesh, 256, 256);
+		PartDefinition hips = bone(root, "hips", 0F, -10F, 0F);
+		PartDefinition chest = bone(hips, "chest", 0F, -4F, 0F);
+		PartDefinition head = bone(chest, "head", 0F, -16F, -1F);
+		PartDefinition jaw = bone(head, "jaw", 0F, 1F, -2F);
+		PartDefinition lArm = bone(chest, "l_arm", 9F, -13F, 0F);
+		PartDefinition lFore = bone(lArm, "l_fore", 1F, 11F, 0F);
+		PartDefinition rArm = bone(chest, "r_arm", -9F, -13F, 0F);
+		PartDefinition rFore = bone(rArm, "r_fore", -1F, 11F, 0F);
+		PartDefinition lLeg = bone(root, "l_leg", 3F, -4F, 0F);
+		PartDefinition lShin = bone(lLeg, "l_shin", 0F, 10F, 0F);
+		PartDefinition rLeg = bone(root, "r_leg", -3F, -4F, 0F);
+		PartDefinition rShin = bone(rLeg, "r_shin", 0F, 10F, 0F);
+		PartDefinition drape = bone(hips, "drape", 0F, 2F, -4F);
+		PartDefinition cape = bone(chest, "cape", 0F, -13F, 5F);
+		PartDefinition cape2 = bone(cape, "cape2", 0F, 16F, 2F);
+		PartDefinition orbit1 = bone(root, "orbit1", 0F, -16F, 0F);
+		PartDefinition orbit2 = bone(root, "orbit2", 0F, -16F, 0F);
+		PartDefinition orbit3 = bone(root, "orbit3", 0F, -16F, 0F);
+		PartDefinition orbit4 = bone(root, "orbit4", 0F, -16F, 0F);
+		box(hips, 0, 12, 42, 0F, -2F, 0.5F, 10, 6, 7, 0F, 0F, 0F);
+		box(hips, 1, 102, 42, 0F, -1.5F, 0.5F, 12, 3, 9, 0F, 0F, 0F);
+		box(hips, 2, 96, 24, 5F, 6F, -4F, 6, 14, 2, -0.14F, -0.244F, -0.14F);
+		box(hips, 3, 96, 24, -5F, 6F, -4F, 6, 14, 2, -0.14F, 0.244F, 0.14F);
+		box(hips, 4, 0, 0, 6F, 7F, 1F, 2, 16, 8, 0F, 0F, -0.175F);
+		box(hips, 5, 20, 0, -6F, 7F, 1F, 2, 16, 8, 0F, 0F, 0.175F);
+		box(hips, 6, 60, 0, 0F, 8F, 4.5F, 10, 18, 1, 0.175F, 0F, 0F);
+		box(drape, 7, 46, 0, 0F, 9.5F, -0.5F, 6, 19, 1, 0F, 0F, 0F);
+		box(drape, 8, 46, 42, 0F, 8F, -1.5F, 2, 12, 1, 0F, 0F, 0F);
+		box(chest, 9, 82, 0, 0F, -8.5F, 0F, 12, 11, 8, 0F, 0F, 0F);
+		box(chest, 10, 150, 42, 0F, -1.5F, 0F, 8, 5, 6, 0F, 0F, 0F);
+		box(chest, 11, 178, 42, 3.5F, -10.5F, -4F, 7, 7, 4, 0.14F, -0.279F, 0.105F);
+		box(chest, 12, 178, 42, -3.5F, -10.5F, -4F, 7, 7, 4, 0.14F, 0.279F, -0.105F);
+		box(chest, 13, 158, 56, 3.5F, -6F, -3.5F, 5, 2, 3, 0F, -0.244F, 0.244F);
+		box(chest, 14, 158, 56, -3.5F, -6F, -3.5F, 5, 2, 3, 0F, 0.244F, -0.244F);
+		box(chest, 15, 174, 56, 3F, -3F, -2.5F, 4, 2, 3, 0F, -0.244F, 0.244F);
+		box(chest, 16, 174, 56, -3F, -3F, -2.5F, 4, 2, 3, 0F, 0.244F, -0.244F);
+		box(chest, 17, 88, 56, 0F, -9.5F, -6F, 4, 5, 2, 0F, 0F, 0.785F);
+		box(chest, 18, 204, 0, 6.5F, -14F, 0F, 3, 6, 12, 0F, 0F, 0.419F);
+		box(chest, 19, 0, 24, -6.5F, -14F, 0F, 3, 6, 12, 0F, 0F, -0.419F);
+		box(chest, 20, 112, 24, 4F, -13F, 4F, 2, 14, 2, -0.593F, 0F, 0.419F);
+		box(chest, 21, 112, 24, -4F, -13F, 4F, 2, 14, 2, -0.593F, 0F, -0.419F);
+		box(chest, 22, 168, 24, 8F, -18F, 9F, 2, 12, 2, -0.698F, 0F, 0.593F);
+		box(chest, 23, 168, 24, -8F, -18F, 9F, 2, 12, 2, -0.698F, 0F, -0.593F);
+		box(chest, 24, 176, 24, 4F, -6F, 5F, 2, 12, 2, -1.047F, 0F, 0.873F);
+		box(chest, 25, 176, 24, -4F, -6F, 5F, 2, 12, 2, -1.047F, 0F, -0.873F);
+		box(head, 26, 120, 24, 0F, -4F, 0F, 8, 8, 8, 0F, 0F, 0F);
+		box(head, 27, 184, 24, 0F, -4.5F, -2.5F, 10, 9, 5, 0.07F, 0F, 0F);
+		box(head, 28, 122, 0, 0F, -5F, 1.5F, 10, 10, 9, -0.105F, 0F, 0F);
+		box(head, 29, 188, 56, 2F, -4F, -4F, 2, 2, 2, 0F, 0F, 0F);
+		box(head, 30, 188, 56, -2F, -4F, -4F, 2, 2, 2, 0F, 0F, 0F);
+		box(head, 31, 68, 56, 0F, -3.5F, -4.5F, 6, 7, 1, 0F, 0F, 0F);
+		box(head, 32, 30, 56, 0F, -4F, -5.5F, 2, 8, 1, 0F, 0F, 0F);
+		box(head, 33, 214, 24, 0F, -15.5F, 1.5F, 2, 13, 1, -0.175F, 0F, 0F);
+		box(head, 34, 144, 42, 2F, -14.5F, 1.5F, 2, 11, 1, -0.175F, 0F, 0.314F);
+		box(head, 35, 144, 42, -2F, -14.5F, 1.5F, 2, 11, 1, -0.175F, 0F, -0.314F);
+		box(head, 36, 228, 42, 4F, -13.5F, 1.5F, 2, 9, 1, -0.175F, 0F, 0.663F);
+		box(head, 37, 228, 42, -4F, -13.5F, 1.5F, 2, 9, 1, -0.175F, 0F, -0.663F);
+		box(head, 38, 82, 56, 6F, -12.5F, 1.5F, 2, 7, 1, -0.175F, 0F, 1.047F);
+		box(head, 39, 82, 56, -6F, -12.5F, 1.5F, 2, 7, 1, -0.175F, 0F, -1.047F);
+		box(head, 40, 104, 56, 0F, -24F, -1F, 2, 4, 2, 0F, 0.785F, 0F);
+		box(jaw, 41, 112, 56, 0F, 1.5F, -1.5F, 4, 3, 3, 0F, 0F, 0F);
+		box(lArm, 42, 30, 24, 0.5F, 4.5F, 0.5F, 5, 13, 5, 0F, 0F, 0F);
+		box(rArm, 43, 30, 24, -0.5F, 4.5F, 0.5F, 5, 13, 5, 0F, 0F, 0F);
+		box(lArm, 44, 220, 24, 0.5F, -2.5F, 0.5F, 9, 5, 9, 0F, 0F, 0.314F);
+		box(rArm, 45, 220, 24, -0.5F, -2.5F, 0.5F, 9, 5, 9, 0F, 0F, -0.314F);
+		box(lArm, 46, 200, 42, 0.5F, -6F, 0.5F, 7, 4, 7, 0F, 0F, 0.419F);
+		box(rArm, 47, 200, 42, -0.5F, -6F, 0.5F, 7, 4, 7, 0F, 0F, -0.419F);
+		box(lArm, 48, 234, 42, 3F, -9F, 0F, 2, 8, 2, 0F, 0F, 0.593F);
+		box(rArm, 49, 234, 42, -3F, -9F, 0F, 2, 8, 2, 0F, 0F, -0.593F);
+		box(lArm, 50, 52, 42, 0F, 10F, 1.5F, 6, 12, 1, 0.244F, 0F, 0F);
+		box(rArm, 51, 52, 42, 0F, 10F, 1.5F, 6, 12, 1, 0.244F, 0F, 0F);
+		box(lFore, 52, 152, 24, 0F, 4.5F, 0F, 4, 11, 4, 0F, 0F, 0F);
+		box(rFore, 53, 152, 24, 0F, 4.5F, 0F, 4, 11, 4, 0F, 0F, 0F);
+		box(lFore, 54, 66, 42, 0.5F, 4.5F, 0F, 7, 7, 6, 0F, 0F, 0F);
+		box(rFore, 55, 66, 42, -0.5F, 4.5F, 0F, 7, 7, 6, 0F, 0F, 0F);
+		box(lFore, 56, 0, 56, 0.5F, 8F, 0F, 7, 2, 8, 0F, 0F, 0F);
+		box(rFore, 57, 0, 56, -0.5F, 8F, 0F, 7, 2, 8, 0F, 0F, 0F);
+		box(lFore, 58, 92, 42, 4F, 5F, 0.5F, 2, 10, 3, 0F, 0F, -0.279F);
+		box(rFore, 59, 92, 42, -4F, 5F, 0.5F, 2, 10, 3, 0F, 0F, 0.279F);
+		box(lFore, 60, 36, 56, -1.5F, 13F, -2.5F, 1, 8, 1, 0.244F, 0F, 0.14F);
+		box(rFore, 61, 36, 56, 1.5F, 13F, -2.5F, 1, 8, 1, 0.244F, 0F, -0.14F);
+		box(lFore, 62, 36, 56, 0.5F, 13F, -2.5F, 1, 8, 1, 0.244F, 0F, 0F);
+		box(rFore, 63, 36, 56, -0.5F, 13F, -2.5F, 1, 8, 1, 0.244F, 0F, 0F);
+		box(lFore, 64, 36, 56, 2.5F, 13F, -2.5F, 1, 8, 1, 0.244F, 0F, -0.14F);
+		box(rFore, 65, 36, 56, -2.5F, 13F, -2.5F, 1, 8, 1, 0.244F, 0F, 0.14F);
+		box(lFore, 66, 100, 56, -2.5F, 12F, 0.5F, 1, 6, 1, -0.209F, 0F, -0.279F);
+		box(rFore, 67, 100, 56, 2.5F, 12F, 0.5F, 1, 6, 1, -0.209F, 0F, 0.279F);
+		box(lFore, 68, 126, 56, 0.5F, 13.5F, 0.5F, 3, 3, 3, 0.785F, 0F, 0.785F);
+		box(rFore, 69, 126, 56, -0.5F, 13.5F, 0.5F, 3, 3, 3, 0.785F, 0F, -0.785F);
+		box(lLeg, 70, 152, 24, 0F, 5.5F, 0F, 4, 11, 4, 0F, 0F, 0F);
+		box(rLeg, 71, 152, 24, 0F, 5.5F, 0F, 4, 11, 4, 0F, 0F, 0F);
+		box(lLeg, 72, 40, 56, 0F, 4.5F, -2F, 6, 7, 2, 0F, 0F, 0F);
+		box(rLeg, 73, 40, 56, 0F, 4.5F, -2F, 6, 7, 2, 0F, 0F, 0F);
+		box(lShin, 74, 0, 42, -0.5F, 5.5F, -0.5F, 3, 11, 3, 0F, 0F, 0F);
+		box(rShin, 75, 0, 42, 0.5F, 5.5F, -0.5F, 3, 11, 3, 0F, 0F, 0F);
+		box(lShin, 76, 56, 56, -0.5F, 12F, -1.5F, 3, 6, 3, 0.698F, 0F, 0F);
+		box(rShin, 77, 56, 56, 0.5F, 12F, -1.5F, 3, 6, 3, 0.698F, 0F, 0F);
+		box(cape, 78, 50, 24, 0F, 8.5F, 0.5F, 16, 17, 1, 0F, 0F, 0F);
+		box(cape, 79, 160, 0, 6.5F, 8.5F, 0F, 1, 17, 2, 0F, 0F, 0F);
+		box(cape, 80, 160, 0, -6.5F, 8.5F, 0F, 1, 17, 2, 0F, 0F, 0F);
+		box(cape2, 81, 166, 0, 0F, 9F, 0.5F, 18, 18, 1, 0F, 0F, 0F);
+		box(orbit1, 82, 84, 24, 0F, 0F, 0F, 4, 16, 2, 0F, 0F, 0F);
+		box(orbit1, 83, 40, 0, 0F, 0F, -0.5F, 2, 22, 1, 0F, 0F, 0F);
+		box(orbit1, 84, 138, 56, 0F, -1F, 0F, 6, 2, 4, 0F, 0F, 0F);
+		box(orbit2, 85, 84, 24, 0F, 0F, 0F, 4, 16, 2, 0F, 0F, 0F);
+		box(orbit2, 86, 40, 0, 0F, 0F, -0.5F, 2, 22, 1, 0F, 0F, 0F);
+		box(orbit2, 87, 138, 56, 0F, -1F, 0F, 6, 2, 4, 0F, 0F, 0F);
+		box(orbit3, 88, 84, 24, 0F, 0F, 0F, 4, 16, 2, 0F, 0F, 0F);
+		box(orbit3, 89, 40, 0, 0F, 0F, -0.5F, 2, 22, 1, 0F, 0F, 0F);
+		box(orbit3, 90, 138, 56, 0F, -1F, 0F, 6, 2, 4, 0F, 0F, 0F);
+		box(orbit4, 91, 84, 24, 0F, 0F, 0F, 4, 16, 2, 0F, 0F, 0F);
+		box(orbit4, 92, 40, 0, 0F, 0F, -0.5F, 2, 22, 1, 0F, 0F, 0F);
+		box(orbit4, 93, 138, 56, 0F, -1F, 0F, 6, 2, 4, 0F, 0F, 0F);
+		return LayerDefinition.create(mesh, 256, 128);
 	}
 
 	private static LayerDefinition abyssalMonolith() {
 		MeshDefinition mesh = new MeshDefinition();
 		PartDefinition root = mesh.getRoot();
-		PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
-				.texOffs(0, 0).addBox(-9, -30, -6, 18, 42, 12)
-				.texOffs(92, 0).addBox(-6, -38, -4, 12, 9, 8)
-				.texOffs(92, 0).addBox(-6, 11, -4, 12, 9, 8)
-				.texOffs(0, 54).addBox(-6, -19, -7, 12, 12, 2)
-				.texOffs(132, 0).addBox(-10, -27, -7, 20, 3, 14)
-				.texOffs(132, 0).addBox(-10, 5, -7, 20, 3, 14)
-				.texOffs(200, 0).addBox(-1, -5, -7, 2, 14, 2)
-				.texOffs(96, 54).addBox(-1, -29, -7, 2, 9, 2), PartPose.offset(0, -8, 0));
-		body.addOrReplaceChild("head", CubeListBuilder.create()
-				.texOffs(104, 54).addBox(-4, -4, -1, 8, 8, 2)
-				.texOffs(124, 54).addBox(-1, -3, -2, 2, 6, 1), PartPose.offset(0, -13, -8));
-		body.addOrReplaceChild("left_arm", CubeListBuilder.create()
-				.texOffs(60, 0).addBox(-4, -14, -4, 8, 28, 8)
-				.texOffs(28, 54).addBox(-5, -2, -5, 10, 4, 10), PartPose.offset(17, -10, 0));
-		body.addOrReplaceChild("right_arm", CubeListBuilder.create()
-				.texOffs(60, 0).addBox(-4, -14, -4, 8, 28, 8)
-				.texOffs(28, 54).addBox(-5, -2, -5, 10, 4, 10), PartPose.offset(-17, -10, 0));
-		root.addOrReplaceChild("left_leg", CubeListBuilder.create(), PartPose.offset(0, 0, 0));
-		root.addOrReplaceChild("right_leg", CubeListBuilder.create(), PartPose.offset(0, 0, 0));
-		root.addOrReplaceChild("orbit1", CubeListBuilder.create()
-				.texOffs(208, 0).addBox(-4, -4, -4, 8, 8, 8)
-				.texOffs(68, 54).addBox(-2, -2, -5, 4, 4, 10), PartPose.offset(0, -14, 0));
-		root.addOrReplaceChild("orbit2", CubeListBuilder.create()
-				.texOffs(208, 0).addBox(-4, -4, -4, 8, 8, 8)
-				.texOffs(68, 54).addBox(-2, -2, -5, 4, 4, 10), PartPose.offset(0, -14, 0));
-		root.addOrReplaceChild("orbit3", CubeListBuilder.create()
-				.texOffs(208, 0).addBox(-4, -4, -4, 8, 8, 8)
-				.texOffs(68, 54).addBox(-2, -2, -5, 4, 4, 10), PartPose.offset(0, -14, 0));
-		root.addOrReplaceChild("orbit4", CubeListBuilder.create()
-				.texOffs(208, 0).addBox(-4, -4, -4, 8, 8, 8)
-				.texOffs(68, 54).addBox(-2, -2, -5, 4, 4, 10), PartPose.offset(0, -14, 0));
-		return LayerDefinition.create(mesh, 256, 256);
+		PartDefinition hips = bone(root, "hips", 0F, -4F, 0F);
+		PartDefinition chest = bone(hips, "chest", 0F, -6F, 0F);
+		PartDefinition head = bone(chest, "head", 0F, -10F, -6F);
+		PartDefinition jaw = bone(head, "jaw", 0F, -14F, 6F);
+		PartDefinition lArm = bone(chest, "l_arm", 17F, -14F, 0F);
+		PartDefinition lFore = bone(lArm, "l_fore", 2F, 16F, 0F);
+		PartDefinition rArm = bone(chest, "r_arm", -17F, -14F, 0F);
+		PartDefinition rFore = bone(rArm, "r_fore", -2F, 16F, 0F);
+		PartDefinition lLeg = bone(root, "l_leg", 5F, 0F, 0F);
+		PartDefinition lShin = bone(lLeg, "l_shin", 0F, 8F, 0F);
+		PartDefinition rLeg = bone(root, "r_leg", -5F, 0F, 0F);
+		PartDefinition rShin = bone(rLeg, "r_shin", 0F, 8F, 0F);
+		PartDefinition drape = bone(hips, "drape", 0F, 6F, 0F);
+		PartDefinition cape = bone(chest, "cape", 0F, -10F, 7F);
+		PartDefinition cape2 = bone(cape, "cape2", 0F, 14F, 1F);
+		PartDefinition orbit1 = bone(root, "orbit1", 0F, -16F, 0F);
+		PartDefinition orbit2 = bone(root, "orbit2", 0F, -16F, 0F);
+		PartDefinition orbit3 = bone(root, "orbit3", 0F, -16F, 0F);
+		PartDefinition orbit4 = bone(root, "orbit4", 0F, -16F, 0F);
+		box(hips, 0, 172, 0, 0F, 0.5F, 0F, 14, 9, 10, 0F, 0F, 0F);
+		box(hips, 1, 196, 36, 0F, 7.5F, 0F, 10, 7, 8, 0F, 0.209F, 0F);
+		box(hips, 2, 186, 55, 0F, 13.5F, 0F, 6, 7, 6, 0F, 0.489F, 0F);
+		box(hips, 3, 106, 70, 0.5F, 18.5F, 0.5F, 3, 7, 3, 0F, 0.785F, 0F);
+		box(hips, 4, 116, 82, 6.098F, 3.883F, -2.995F, 3, 4, 2, -0.452F, 0.509F, 0.114F);
+		box(hips, 5, 116, 82, -6.098F, 3.883F, -2.995F, 3, 4, 2, -0.452F, -0.509F, -0.114F);
+		box(hips, 6, 180, 70, 3.544F, 9.8F, 3.45F, 4, 5, 3, 0.222F, -0.644F, 0.131F);
+		box(hips, 7, 180, 70, -3.544F, 9.8F, 3.45F, 4, 5, 3, 0.222F, 0.644F, -0.131F);
+		box(hips, 8, 134, 70, 4.792F, 3.884F, 0.832F, 2, 5, 4, -0.408F, 0.09F, -0.022F);
+		box(hips, 9, 134, 70, -4.792F, 3.884F, 0.832F, 2, 5, 4, -0.408F, -0.09F, 0.022F);
+		box(hips, 10, 194, 70, 4.623F, 4.398F, -2.394F, 5, 4, 4, -0.506F, -0.04F, -0.304F);
+		box(hips, 11, 194, 70, -4.623F, 4.398F, -2.394F, 5, 4, 4, -0.506F, 0.04F, 0.304F);
+		box(hips, 12, 32, 82, 5.345F, -1.23F, -1.278F, 2, 2, 5, -0.52F, -0.479F, 0.395F);
+		box(hips, 13, 32, 82, -5.345F, -1.23F, -1.278F, 2, 2, 5, -0.52F, 0.479F, -0.395F);
+		box(hips, 14, 146, 70, 5.04F, 3.043F, 3.325F, 2, 4, 5, -0.459F, 0.541F, 0.518F);
+		box(hips, 15, 146, 70, -5.04F, 3.043F, 3.325F, 2, 4, 5, -0.459F, -0.541F, -0.518F);
+		box(hips, 16, 222, 82, 3.297F, 7.941F, 2.227F, 4, 2, 2, 0.587F, 0.617F, -0.339F);
+		box(hips, 17, 222, 82, -3.297F, 7.941F, 2.227F, 4, 2, 2, 0.587F, -0.617F, 0.339F);
+		box(chest, 18, 72, 0, 0F, -11.5F, 0F, 18, 21, 12, 0F, 0F, 0F);
+		box(chest, 19, 138, 55, 0F, 1F, 0F, 14, 4, 10, 0F, 0F, 0F);
+		box(chest, 20, 0, 0, 9F, -12F, 0F, 4, 22, 14, 0F, 0F, -0.07F);
+		box(chest, 21, 36, 0, -9F, -12F, 0F, 4, 22, 14, 0F, 0F, 0.07F);
+		box(chest, 22, 160, 70, 4.5F, -5F, -6.5F, 7, 6, 3, 0.105F, -0.244F, 0.175F);
+		box(chest, 23, 160, 70, -4.5F, -5F, -6.5F, 7, 6, 3, 0.105F, 0.244F, -0.175F);
+		box(chest, 24, 212, 70, 4.5F, -19.5F, -6.5F, 7, 5, 3, -0.14F, -0.244F, -0.209F);
+		box(chest, 25, 212, 70, -4.5F, -19.5F, -6.5F, 7, 5, 3, -0.14F, 0.244F, 0.209F);
+		box(chest, 26, 0, 55, 0F, -10F, -6.5F, 14, 14, 1, 0F, 0F, 0F);
+		box(chest, 27, 46, 82, 8F, -10F, -7.5F, 4, 4, 3, 0F, 0F, 0.785F);
+		box(chest, 28, 46, 82, 5.657F, -4.343F, -7.5F, 4, 4, 3, 0F, 0F, 1.571F);
+		box(chest, 29, 46, 82, 0F, -2F, -7.5F, 4, 4, 3, 0F, 0F, 2.356F);
+		box(chest, 30, 46, 82, -5.657F, -4.343F, -7.5F, 4, 4, 3, 0F, 0F, 3.142F);
+		box(chest, 31, 46, 82, -8F, -10F, -7.5F, 4, 4, 3, 0F, 0F, 3.927F);
+		box(chest, 32, 46, 82, -5.657F, -15.657F, -7.5F, 4, 4, 3, 0F, 0F, 4.712F);
+		box(chest, 33, 46, 82, -0F, -18F, -7.5F, 4, 4, 3, 0F, 0F, 5.498F);
+		box(chest, 34, 46, 82, 5.657F, -15.657F, -7.5F, 4, 4, 3, 0F, 0F, 6.283F);
+		box(chest, 35, 224, 55, 0.5F, -28.5F, -5.5F, 1, 11, 1, 0F, 0F, 0F);
+		box(chest, 36, 168, 0, 4.5F, -14F, -6.5F, 1, 26, 1, 0F, 0F, -0.07F);
+		box(chest, 37, 168, 0, -4.5F, -14F, -6.5F, 1, 26, 1, 0F, 0F, 0.07F);
+		box(jaw, 38, 0, 36, 0F, -1.5F, 0F, 14, 9, 10, 0F, 0F, 0.07F);
+		box(jaw, 39, 116, 36, -1.5F, -8.5F, -0.5F, 7, 9, 7, 0F, 0.175F, -0.105F);
+		box(jaw, 40, 144, 36, 5F, -8F, -1F, 4, 12, 4, 0F, 0.209F, 0.244F);
+		box(jaw, 41, 144, 36, -5F, -8F, -1F, 4, 12, 4, 0F, -0.209F, -0.244F);
+		box(jaw, 42, 228, 55, 8.5F, -4.5F, -0.5F, 3, 9, 3, 0F, 0F, 0.524F);
+		box(jaw, 43, 228, 55, -8.5F, -4.5F, -0.5F, 3, 9, 3, 0F, 0F, -0.524F);
+		box(jaw, 44, 94, 70, 0.5F, -14F, 0.5F, 3, 8, 3, 0F, 0.785F, 0.105F);
+		box(head, 45, 0, 70, 0F, 0F, 0F, 8, 8, 4, 0F, 0F, 0.785F);
+		box(head, 46, 24, 70, 0F, 0F, -2F, 2, 10, 2, 0F, 0F, 0F);
+		box(head, 47, 0, 90, 0F, -0.5F, -0.5F, 12, 1, 3, 0F, 0F, 0F);
+		box(lArm, 48, 132, 0, 0F, 2F, 0F, 8, 20, 10, 0F, 0F, 0.087F);
+		box(rArm, 49, 132, 0, 0F, 2F, 0F, 8, 20, 10, 0F, 0F, -0.087F);
+		box(lArm, 50, 30, 55, -1.5F, -9.5F, 0F, 7, 7, 8, 0F, 0F, 0.244F);
+		box(rArm, 51, 30, 55, 1.5F, -9.5F, 0F, 7, 7, 8, 0F, 0F, -0.244F);
+		box(lArm, 52, 60, 55, 0F, 0.5F, 0F, 10, 3, 12, 0F, 0F, 0.087F);
+		box(rArm, 53, 60, 55, 0F, 0.5F, 0F, 10, 3, 12, 0F, 0F, -0.087F);
+		box(lArm, 54, 210, 55, 2.5F, -13.5F, 0F, 3, 9, 4, 0F, 0F, 0.419F);
+		box(rArm, 55, 210, 55, -2.5F, -13.5F, 0F, 3, 9, 4, 0F, 0F, -0.419F);
+		box(lArm, 56, 60, 82, 0.415F, 6.913F, 2.139F, 5, 5, 2, 0.559F, 0.043F, -0.382F);
+		box(rArm, 57, 60, 82, -0.415F, 6.913F, 2.139F, 5, 5, 2, 0.559F, -0.043F, 0.382F);
+		box(lArm, 58, 74, 82, 1.419F, 5.99F, 4.558F, 5, 4, 3, -0.538F, -0.223F, -0.305F);
+		box(rArm, 59, 74, 82, -1.419F, 5.99F, 4.558F, 5, 4, 3, -0.538F, 0.223F, 0.305F);
+		box(lArm, 60, 186, 82, 2.916F, -6.256F, 3.198F, 4, 3, 2, -0.297F, -0.474F, 0.247F);
+		box(rArm, 61, 186, 82, -2.916F, -6.256F, 3.198F, 4, 3, 2, -0.297F, 0.474F, -0.247F);
+		box(lArm, 62, 232, 70, 3.626F, 6.92F, 1.952F, 3, 4, 4, 0.044F, -0.034F, 0.407F);
+		box(rArm, 63, 232, 70, -3.626F, 6.92F, 1.952F, 3, 4, 4, 0.044F, 0.034F, -0.407F);
+		box(lFore, 64, 48, 36, 0F, 5.5F, 0F, 8, 11, 8, 0F, 0F, -0.07F);
+		box(rFore, 65, 48, 36, 0F, 5.5F, 0F, 8, 11, 8, 0F, 0F, 0.07F);
+		box(lFore, 66, 32, 70, 0F, 6F, 0F, 10, 2, 10, 0F, 0F, 0F);
+		box(rFore, 67, 32, 70, 0F, 6F, 0F, 10, 2, 10, 0F, 0F, 0F);
+		box(lFore, 68, 160, 36, -4F, 17.5F, -2.5F, 2, 13, 3, 0.244F, 0F, 0.183F);
+		box(rFore, 69, 160, 36, 4F, 17.5F, -2.5F, 2, 13, 3, 0.244F, 0F, -0.183F);
+		box(lFore, 70, 160, 36, -1F, 17.5F, -0.5F, 2, 13, 3, 0.244F, 0F, 0.061F);
+		box(rFore, 71, 160, 36, 1F, 17.5F, -0.5F, 2, 13, 3, 0.244F, 0F, -0.061F);
+		box(lFore, 72, 160, 36, 2F, 17.5F, -2.5F, 2, 13, 3, 0.244F, 0F, -0.061F);
+		box(rFore, 73, 160, 36, -2F, 17.5F, -2.5F, 2, 13, 3, 0.244F, 0F, 0.061F);
+		box(lFore, 74, 160, 36, 5F, 17.5F, -0.5F, 2, 13, 3, 0.244F, 0F, -0.183F);
+		box(rFore, 75, 160, 36, -5F, 17.5F, -0.5F, 2, 13, 3, 0.244F, 0F, 0.183F);
+		box(lFore, 76, 0, 82, 0F, 13F, 1F, 4, 4, 4, 0.785F, 0F, 0.785F);
+		box(rFore, 77, 0, 82, 0F, 13F, 1F, 4, 4, 4, 0.785F, 0F, -0.785F);
+		box(drape, 78, 110, 36, -6F, 8F, -3.5F, 2, 16, 1, 0.105F, 0F, 0.209F);
+		box(drape, 79, 110, 36, 5F, 8F, -4.5F, 2, 16, 1, -0.087F, 0F, -0.175F);
+		box(drape, 80, 110, 36, -2F, 8F, 4.5F, 2, 16, 1, 0.052F, 0F, 0.105F);
+		box(drape, 81, 110, 36, 7F, 8F, 3.5F, 2, 16, 1, -0.122F, 0F, -0.244F);
+		box(cape, 82, 104, 55, 0F, 7F, 0.5F, 16, 14, 1, 0F, 0F, 0F);
+		box(cape2, 83, 80, 36, 0F, 8.5F, 0.5F, 14, 17, 1, 0F, 0F, 0F);
+		box(orbit1, 84, 170, 36, -0.5F, 0F, 0F, 7, 10, 6, 0F, 0.349F, 0.14F);
+		box(orbit1, 85, 118, 70, 0F, -6F, 0F, 4, 6, 4, 0F, 0.698F, -0.175F);
+		box(orbit1, 86, 72, 70, -0.5F, 0F, 0F, 3, 4, 8, 0F, 0.349F, 0.14F);
+		box(orbit1, 87, 126, 82, 1.338F, -0.343F, 2.356F, 4, 4, 2, 0.452F, 0.598F, 0.495F);
+		box(orbit1, 88, 16, 82, -3.362F, -3.857F, 1.656F, 4, 4, 4, -0.606F, 0.331F, 0.124F);
+		box(orbit1, 89, 138, 82, 1.703F, 4.897F, -2.321F, 3, 2, 4, -0.517F, -0.571F, -0.002F);
+		box(orbit2, 90, 170, 36, -0.5F, 0F, 0F, 7, 10, 6, 0F, 0.349F, 0.14F);
+		box(orbit2, 91, 118, 70, 0F, -6F, 0F, 4, 6, 4, 0F, 0.698F, -0.175F);
+		box(orbit2, 92, 72, 70, -0.5F, 0F, 0F, 3, 4, 8, 0F, 0.349F, 0.14F);
+		box(orbit2, 93, 90, 82, 2.075F, -3.875F, 2.828F, 2, 3, 4, 0.025F, -0.119F, 0.228F);
+		box(orbit2, 94, 152, 82, -1.863F, 5.338F, -1.249F, 2, 4, 2, -0.454F, 0.143F, -0.123F);
+		box(orbit2, 95, 126, 82, 1.98F, 5.749F, 0.921F, 4, 4, 2, -0.288F, -0.269F, -0.06F);
+		box(orbit3, 96, 170, 36, -0.5F, 0F, 0F, 7, 10, 6, 0F, 0.349F, 0.14F);
+		box(orbit3, 97, 118, 70, 0F, -6F, 0F, 4, 6, 4, 0F, 0.698F, -0.175F);
+		box(orbit3, 98, 72, 70, -0.5F, 0F, 0F, 3, 4, 8, 0F, 0.349F, 0.14F);
+		box(orbit3, 99, 102, 82, 1.532F, 0.835F, -1.345F, 4, 4, 3, -0.135F, 0.286F, 0.6F);
+		box(orbit3, 100, 198, 82, 1.599F, 0.517F, -2.408F, 3, 3, 2, 0.159F, -0.165F, -0.357F);
+		box(orbit3, 101, 160, 82, 1.667F, 2.611F, 2.259F, 4, 3, 3, -0.182F, 0.458F, 0.125F);
+		box(orbit4, 102, 170, 36, -0.5F, 0F, 0F, 7, 10, 6, 0F, 0.349F, 0.14F);
+		box(orbit4, 103, 118, 70, 0F, -6F, 0F, 4, 6, 4, 0F, 0.698F, -0.175F);
+		box(orbit4, 104, 72, 70, -0.5F, 0F, 0F, 3, 4, 8, 0F, 0.349F, 0.14F);
+		box(orbit4, 105, 208, 82, -3.023F, 3.928F, 2.581F, 4, 2, 3, -0.592F, 0.405F, 0.008F);
+		box(orbit4, 106, 174, 82, -3.036F, 3.878F, -2.782F, 2, 2, 4, -0.008F, -0.087F, 0.578F);
+		box(orbit4, 107, 126, 82, 3.206F, 3.601F, -1.719F, 4, 4, 2, -0.27F, 0.406F, 0.095F);
+		return LayerDefinition.create(mesh, 256, 128);
 	}
 
 	private static LayerDefinition worldShatterer() {
 		MeshDefinition mesh = new MeshDefinition();
 		PartDefinition root = mesh.getRoot();
-		PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
-				.texOffs(116, 0).addBox(-13, -24, -7, 26, 24, 14)
-				.texOffs(150, 78).addBox(-8, -19, -8, 16, 13, 3)
-				.texOffs(148, 48).addBox(-1, -21, -9, 2, 20, 3)
-				.texOffs(0, 78).addBox(-10, -2, -8, 20, 5, 16)
-				.texOffs(94, 48).addBox(12, -30, -8, 11, 10, 16)
-				.texOffs(128, 78).addBox(15, -40, -3, 5, 11, 6)
-				.texOffs(94, 48).addBox(-23, -30, -8, 11, 10, 16)
-				.texOffs(128, 78).addBox(-20, -40, -3, 5, 11, 6), PartPose.offset(0, -10, 0));
-		body.addOrReplaceChild("head", CubeListBuilder.create()
-				.texOffs(158, 48).addBox(-6, -10, -7, 12, 11, 12)
-				.texOffs(72, 78).addBox(-7, -12, -8, 14, 4, 14)
-				.texOffs(204, 78).addBox(-2, -20, -3, 4, 9, 4)
-				.texOffs(220, 78).addBox(6, -14, -2, 6, 4, 4)
-				.texOffs(188, 78).addBox(10, -24, -2, 4, 11, 4)
-				.texOffs(220, 78).addBox(-12, -14, -2, 6, 4, 4)
-				.texOffs(188, 78).addBox(-14, -24, -2, 4, 11, 4), PartPose.offset(0, -24, -3));
-		body.addOrReplaceChild("left_arm", CubeListBuilder.create()
-				.texOffs(196, 0).addBox(-5, -2, -5, 10, 20, 10)
-				.texOffs(60, 0).addBox(-4, 17, -10, 8, 20, 20)
-				.texOffs(0, 0).addBox(-1, 20, -14, 2, 20, 28), PartPose.offset(18, -20, 0));
-		body.addOrReplaceChild("right_arm", CubeListBuilder.create()
-				.texOffs(196, 0).addBox(-5, -2, -5, 10, 20, 10)
-				.texOffs(60, 0).addBox(-4, 17, -10, 8, 20, 20)
-				.texOffs(0, 0).addBox(-1, 20, -14, 2, 20, 28), PartPose.offset(-18, -20, 0));
-		root.addOrReplaceChild("left_leg", CubeListBuilder.create()
-				.texOffs(54, 48).addBox(-5, 0, -5, 10, 18, 10)
-				.texOffs(0, 48).addBox(-6, 17, -8, 12, 15, 15), PartPose.offset(7, -8, 0));
-		root.addOrReplaceChild("right_leg", CubeListBuilder.create()
-				.texOffs(54, 48).addBox(-5, 0, -5, 10, 18, 10)
-				.texOffs(0, 48).addBox(-6, 17, -8, 12, 15, 15), PartPose.offset(-7, -8, 0));
-		root.addOrReplaceChild("orbit1", CubeListBuilder.create()
-				.texOffs(206, 48).addBox(-3, -8, -3, 6, 16, 6)
-				.texOffs(230, 48).addBox(-2, -9, -2, 4, 18, 4), PartPose.offset(0, -20, 0));
-		root.addOrReplaceChild("orbit2", CubeListBuilder.create()
-				.texOffs(206, 48).addBox(-3, -8, -3, 6, 16, 6)
-				.texOffs(230, 48).addBox(-2, -9, -2, 4, 18, 4), PartPose.offset(0, -20, 0));
-		root.addOrReplaceChild("orbit3", CubeListBuilder.create()
-				.texOffs(206, 48).addBox(-3, -8, -3, 6, 16, 6)
-				.texOffs(230, 48).addBox(-2, -9, -2, 4, 18, 4), PartPose.offset(0, -20, 0));
-		root.addOrReplaceChild("orbit4", CubeListBuilder.create()
-				.texOffs(206, 48).addBox(-3, -8, -3, 6, 16, 6)
-				.texOffs(230, 48).addBox(-2, -9, -2, 4, 18, 4), PartPose.offset(0, -20, 0));
+		PartDefinition hips = bone(root, "hips", 0F, -9F, 0F);
+		PartDefinition chest = bone(hips, "chest", 0F, -4F, 0F);
+		PartDefinition head = bone(chest, "head", 0F, -21F, -4F);
+		PartDefinition jaw = bone(head, "jaw", 0F, 3F, -2F);
+		PartDefinition lArm = bone(chest, "l_arm", 16F, -17F, 0F);
+		PartDefinition lFore = bone(lArm, "l_fore", 1F, 15F, 0F);
+		PartDefinition rArm = bone(chest, "r_arm", -16F, -17F, 0F);
+		PartDefinition rFore = bone(rArm, "r_fore", -1F, 15F, 0F);
+		PartDefinition lLeg = bone(root, "l_leg", 6F, -8F, 0F);
+		PartDefinition lShin = bone(lLeg, "l_shin", 0.5F, 15F, 0F);
+		PartDefinition rLeg = bone(root, "r_leg", -6F, -8F, 0F);
+		PartDefinition rShin = bone(rLeg, "r_shin", -0.5F, 15F, 0F);
+		PartDefinition drape = bone(hips, "drape", 0F, 0F, -6F);
+		PartDefinition cape = bone(chest, "cape", 0F, -19F, 7F);
+		PartDefinition cape2 = bone(cape, "cape2", 0F, 18F, 2F);
+		PartDefinition orbit1 = bone(root, "orbit1", 0F, -24F, 0F);
+		PartDefinition orbit2 = bone(root, "orbit2", 0F, -24F, 0F);
+		PartDefinition orbit3 = bone(root, "orbit3", 0F, -24F, 0F);
+		PartDefinition orbit4 = bone(root, "orbit4", 0F, -24F, 0F);
+		box(hips, 0, 62, 105, 0F, -0.5F, 0F, 16, 7, 10, 0F, 0F, 0F);
+		box(hips, 1, 0, 124, 0F, -4F, 0F, 18, 4, 12, 0F, 0F, 0F);
+		box(hips, 2, 134, 154, 0F, -4F, -6.5F, 6, 6, 3, 0F, 0F, 0.785F);
+		box(hips, 3, 238, 124, 7.5F, 3F, -7F, 7, 12, 2, -0.175F, -0.244F, -0.14F);
+		box(hips, 4, 238, 124, -7.5F, 3F, -7F, 7, 12, 2, -0.175F, 0.244F, 0.14F);
+		box(hips, 5, 116, 39, 10F, 3.5F, 0.5F, 2, 13, 9, 0F, 0F, -0.209F);
+		box(hips, 6, 138, 39, -10F, 3.5F, 0.5F, 2, 13, 9, 0F, 0F, 0.209F);
+		box(hips, 7, 60, 165, 7.5F, 8F, -8F, 5, 2, 2, -0.175F, -0.244F, -0.14F);
+		box(hips, 8, 60, 165, -7.5F, 8F, -8F, 5, 2, 2, -0.175F, 0.244F, 0.14F);
+		box(drape, 9, 0, 64, 0F, 10F, -0.5F, 8, 20, 1, 0F, 0F, 0F);
+		box(chest, 10, 180, 0, 0F, -13F, 0F, 22, 14, 12, 0F, 0F, 0F);
+		box(chest, 11, 168, 85, 0F, -3.5F, 0F, 16, 9, 10, 0F, 0F, 0F);
+		box(chest, 12, 0, 140, 6F, -15.5F, -6.5F, 12, 9, 5, 0.14F, -0.279F, 0.087F);
+		box(chest, 13, 34, 140, -6F, -15.5F, -6.5F, 12, 9, 5, 0.14F, 0.279F, -0.087F);
+		box(chest, 14, 212, 154, 5.5F, -11F, -6.5F, 11, 2, 5, 0F, -0.279F, 0.175F);
+		box(chest, 15, 212, 154, -5.5F, -11F, -6.5F, 11, 2, 5, 0F, 0.279F, -0.175F);
+		box(chest, 16, 14, 165, 4.5F, -7.5F, -5.5F, 7, 3, 3, 0F, -0.175F, 0.14F);
+		box(chest, 17, 14, 165, -4.5F, -7.5F, -5.5F, 7, 3, 3, 0F, 0.175F, -0.14F);
+		box(chest, 18, 34, 165, 4F, -3.5F, -4.5F, 6, 3, 3, 0F, -0.175F, 0.14F);
+		box(chest, 19, 34, 165, -4F, -3.5F, -4.5F, 6, 3, 3, 0F, 0.175F, -0.14F);
+		box(chest, 20, 36, 154, 0F, -15.5F, -10.5F, 6, 7, 3, 0F, 0F, 0.785F);
+		box(chest, 21, 138, 140, 0F, -5F, -6.5F, 2, 10, 3, 0F, 0F, 0F);
+		box(chest, 22, 114, 105, 0F, -21F, 1.5F, 20, 6, 11, -0.175F, 0F, 0F);
+		box(chest, 23, 44, 39, 6.5F, -26F, 5.5F, 3, 20, 3, -0.489F, 0F, 0.454F);
+		box(chest, 24, 44, 39, -6.5F, -26F, 5.5F, 3, 20, 3, -0.489F, 0F, -0.454F);
+		box(chest, 25, 104, 64, 14.5F, -35F, 13F, 3, 18, 2, -0.628F, 0F, 0.698F);
+		box(chest, 26, 104, 64, -14.5F, -35F, 13F, 3, 18, 2, -0.628F, 0F, -0.698F);
+		box(chest, 27, 0, 39, 8.5F, -9F, 7.5F, 3, 22, 3, -1.047F, 0F, 1.047F);
+		box(chest, 28, 0, 39, -8.5F, -9F, 7.5F, 3, 22, 3, -1.047F, 0F, -1.047F);
+		box(chest, 29, 68, 140, 5F, -22F, 7F, 2, 12, 2, -0.524F, 0F, 0.384F);
+		box(chest, 30, 68, 140, -5F, -22F, 7F, 2, 12, 2, -0.524F, 0F, -0.384F);
+		box(head, 31, 114, 64, 0F, -4F, -1F, 10, 10, 10, 0F, 0F, 0F);
+		box(head, 32, 74, 165, 0F, -5F, -6F, 10, 2, 2, 0F, 0F, 0F);
+		box(head, 33, 98, 165, 2.5F, -5F, -7F, 3, 2, 2, 0F, 0F, 0F);
+		box(head, 34, 98, 165, -2.5F, -5F, -7F, 3, 2, 2, 0F, 0F, 0F);
+		box(head, 35, 60, 124, 0F, -5.5F, -6.5F, 2, 13, 3, 0F, 0F, 0F);
+		box(head, 36, 176, 105, 5.5F, -3.5F, -3F, 3, 9, 8, 0F, -0.175F, 0.105F);
+		box(head, 37, 198, 105, -5.5F, -3.5F, -3F, 3, 9, 8, 0F, 0.175F, -0.105F);
+		box(head, 38, 76, 140, 0F, -15F, -3F, 2, 12, 2, 0.175F, 0F, 0F);
+		box(head, 39, 194, 140, 4F, -14F, -2F, 2, 10, 2, 0.035F, 0F, 0.279F);
+		box(head, 40, 194, 140, -4F, -14F, -2F, 2, 10, 2, 0.035F, 0F, -0.279F);
+		box(head, 41, 76, 140, 6F, -15F, -1F, 2, 12, 2, -0.105F, 0F, 0.593F);
+		box(head, 42, 76, 140, -6F, -15F, -1F, 2, 12, 2, -0.105F, 0F, -0.593F);
+		box(head, 43, 54, 154, 8F, -13F, 0F, 2, 8, 2, -0.244F, 0F, 0.942F);
+		box(head, 44, 54, 154, -8F, -13F, 0F, 2, 8, 2, -0.244F, 0F, -0.942F);
+		box(head, 45, 178, 154, 10F, -11F, 1F, 8, 4, 4, 0F, 0.175F, -0.419F);
+		box(head, 46, 178, 154, -10F, -11F, 1F, 8, 4, 4, 0F, -0.175F, 0.419F);
+		box(head, 47, 202, 140, 13.5F, -16.5F, -0.5F, 3, 9, 3, 0.209F, 0F, 0.209F);
+		box(head, 48, 202, 140, -13.5F, -16.5F, -0.5F, 3, 9, 3, 0.209F, 0F, -0.209F);
+		box(head, 49, 62, 154, 12F, -24F, -3F, 2, 8, 2, 0.489F, 0F, -0.244F);
+		box(head, 50, 62, 154, -12F, -24F, -3F, 2, 8, 2, 0.489F, 0F, 0.244F);
+		box(jaw, 51, 70, 154, 0F, 1.5F, -1.5F, 8, 3, 7, 0F, 0F, 0F);
+		box(jaw, 52, 52, 165, 2F, 0F, -5F, 2, 4, 2, 0.105F, 0F, 0F);
+		box(jaw, 53, 52, 165, -2F, 0F, -5F, 2, 4, 2, 0.105F, 0F, 0F);
+		box(jaw, 54, 202, 154, 0F, 4.5F, -4.5F, 2, 5, 3, 0.244F, 0F, 0F);
+		box(lArm, 55, 12, 39, 0F, 6F, 0F, 8, 16, 8, 0F, 0F, 0F);
+		box(rArm, 56, 12, 39, 0F, 6F, 0F, 8, 16, 8, 0F, 0F, 0F);
+		box(lArm, 57, 56, 39, 1F, -3.5F, 0F, 14, 7, 16, 0F, 0F, 0.209F);
+		box(rArm, 58, 56, 39, -1F, -3.5F, 0F, 14, 7, 16, 0F, 0F, -0.209F);
+		box(lArm, 59, 154, 64, 1F, -8F, 0F, 12, 6, 14, 0F, 0F, 0.314F);
+		box(rArm, 60, 154, 64, -1F, -8F, 0F, 12, 6, 14, 0F, 0F, -0.314F);
+		box(lArm, 61, 0, 85, 1.5F, 0F, 0F, 15, 2, 18, 0F, 0F, 0.244F);
+		box(rArm, 62, 0, 85, -1.5F, 0F, 0F, 15, 2, 18, 0F, 0F, -0.244F);
+		box(lArm, 63, 102, 124, 3.5F, -14F, -3.5F, 3, 12, 3, 0.244F, 0F, 0.524F);
+		box(rArm, 64, 102, 124, -3.5F, -14F, -3.5F, 3, 12, 3, 0.244F, 0F, -0.524F);
+		box(lArm, 65, 84, 140, 5.5F, -13.5F, 2.5F, 3, 11, 3, -0.175F, 0F, 0.663F);
+		box(rArm, 66, 84, 140, -5.5F, -13.5F, 2.5F, 3, 11, 3, -0.175F, 0F, -0.663F);
+		box(lArm, 67, 0, 165, 2.5F, -2.5F, -9F, 5, 5, 2, 0F, 0F, 0.995F);
+		box(rArm, 68, 0, 165, -2.5F, -2.5F, -9F, 5, 5, 2, 0F, 0F, -0.995F);
+		box(lArm, 69, 114, 124, 0F, 8.5F, 0F, 10, 5, 10, 0F, 0F, 0F);
+		box(rArm, 70, 114, 124, 0F, 8.5F, 0F, 10, 5, 10, 0F, 0F, 0F);
+		box(lFore, 71, 66, 85, 0F, 5F, 0F, 8, 12, 8, 0F, 0F, 0F);
+		box(rFore, 72, 66, 85, 0F, 5F, 0F, 8, 12, 8, 0F, 0F, 0F);
+		box(lFore, 73, 18, 64, 0F, 5F, -0.5F, 10, 10, 11, 0F, 0F, 0F);
+		box(rFore, 74, 18, 64, 0F, 5F, -0.5F, 10, 10, 11, 0F, 0F, 0F);
+		box(lFore, 75, 154, 124, 0F, 9F, -0.5F, 12, 2, 13, 0F, 0F, 0F);
+		box(rFore, 76, 154, 124, 0F, 9F, -0.5F, 12, 2, 13, 0F, 0F, 0F);
+		box(lFore, 77, 96, 140, 0F, 14F, 0F, 8, 6, 8, 0F, 0F, 0F);
+		box(rFore, 78, 96, 140, 0F, 14F, 0F, 8, 6, 8, 0F, 0F, 0F);
+		box(lFore, 79, 100, 154, -3F, 16.5F, -3.5F, 2, 5, 5, 0.419F, 0F, 0F);
+		box(rFore, 80, 100, 154, 3F, 16.5F, -3.5F, 2, 5, 5, 0.419F, 0F, 0F);
+		box(lFore, 81, 100, 154, 0F, 16.5F, -3.5F, 2, 5, 5, 0.419F, 0F, 0F);
+		box(rFore, 82, 100, 154, 0F, 16.5F, -3.5F, 2, 5, 5, 0.419F, 0F, 0F);
+		box(lFore, 83, 100, 154, 3F, 16.5F, -3.5F, 2, 5, 5, 0.419F, 0F, 0F);
+		box(rFore, 84, 100, 154, -3F, 16.5F, -3.5F, 2, 5, 5, 0.419F, 0F, 0F);
+		box(lFore, 85, 160, 39, 0F, 15F, 0F, 4, 4, 18, 0F, 0F, 0F);
+		box(rFore, 86, 160, 39, 0F, 15F, 0F, 4, 4, 18, 0F, 0F, 0F);
+		box(lFore, 87, 114, 154, 0F, 15F, -10F, 6, 6, 4, 0F, 0F, 0F);
+		box(rFore, 88, 114, 154, 0F, 15F, -10F, 6, 6, 4, 0F, 0F, 0F);
+		box(lFore, 89, 0, 0, 0F, 15F, -25.5F, 2, 10, 29, 0F, 0F, 0F);
+		box(rFore, 90, 0, 0, 0F, 15F, -25.5F, 2, 10, 29, 0F, 0F, 0F);
+		box(lFore, 91, 148, 140, 0F, 15F, -42.5F, 2, 6, 7, 0.244F, 0F, 0F);
+		box(rFore, 92, 148, 140, 0F, 15F, -42.5F, 2, 6, 7, 0.244F, 0F, 0F);
+		box(lFore, 93, 78, 0, 0F, 15.5F, -24.5F, 4, 1, 27, 0F, 0F, 0F);
+		box(rFore, 94, 78, 0, 0F, 15.5F, -24.5F, 4, 1, 27, 0F, 0F, 0F);
+		box(lFore, 95, 214, 140, 0F, 9F, -18F, 2, 4, 8, 0.349F, 0F, 0F);
+		box(rFore, 96, 214, 140, 0F, 9F, -18F, 2, 4, 8, 0.349F, 0F, 0F);
+		box(lLeg, 97, 140, 0, 0F, 7.5F, 0F, 10, 17, 10, 0F, 0F, 0F);
+		box(rLeg, 98, 140, 0, 0F, 7.5F, 0F, 10, 17, 10, 0F, 0F, 0F);
+		box(lLeg, 99, 204, 124, 0F, 6F, -4.5F, 12, 10, 5, -0.07F, 0F, 0F);
+		box(rLeg, 100, 204, 124, 0F, 6F, -4.5F, 12, 10, 5, -0.07F, 0F, 0F);
+		box(lLeg, 101, 0, 154, 0F, 15.5F, -6F, 8, 7, 4, 0.14F, 0F, 0F);
+		box(rLeg, 102, 0, 154, 0F, 15.5F, -6F, 8, 7, 4, 0.14F, 0F, 0F);
+		box(lLeg, 103, 98, 85, 5.5F, 7.5F, -0.5F, 3, 11, 9, 0F, 0F, -0.087F);
+		box(rLeg, 104, 98, 85, -5.5F, 7.5F, -0.5F, 3, 11, 9, 0F, 0F, 0.087F);
+		box(lShin, 105, 60, 64, -0.5F, 6F, 0.5F, 9, 12, 9, 0F, 0F, 0F);
+		box(rShin, 106, 60, 64, 0.5F, 6F, 0.5F, 9, 12, 9, 0F, 0F, 0F);
+		box(lShin, 107, 70, 124, -0.5F, 6.5F, -4.5F, 11, 11, 5, 0.087F, 0F, 0F);
+		box(rShin, 108, 70, 124, 0.5F, 6.5F, -4.5F, 11, 11, 5, 0.087F, 0F, 0F);
+		box(lShin, 109, 128, 140, 0F, 5.5F, -7.5F, 2, 11, 3, 0.087F, 0F, 0F);
+		box(rShin, 110, 128, 140, 0F, 5.5F, -7.5F, 2, 11, 3, 0.087F, 0F, 0F);
+		box(lShin, 111, 0, 105, 0F, 14.5F, -1F, 12, 5, 14, 0F, 0F, 0F);
+		box(rShin, 112, 0, 105, 0F, 14.5F, -1F, 12, 5, 14, 0F, 0F, 0F);
+		box(lShin, 113, 152, 154, 0F, 15F, -9.5F, 8, 4, 5, 0.209F, 0F, 0F);
+		box(rShin, 114, 152, 154, 0F, 15F, -9.5F, 8, 4, 5, 0.209F, 0F, 0F);
+		box(lShin, 115, 24, 154, -0.5F, 6F, 6.5F, 3, 8, 3, -0.419F, 0F, 0F);
+		box(rShin, 116, 24, 154, 0.5F, 6F, 6.5F, 3, 8, 3, -0.419F, 0F, 0F);
+		box(cape, 117, 122, 85, 0F, 9.5F, 0.5F, 22, 19, 1, 0F, 0F, 0F);
+		box(cape, 118, 96, 64, 10F, 9.5F, 0F, 2, 19, 2, 0F, 0F, 0F);
+		box(cape, 119, 96, 64, -10F, 9.5F, 0F, 2, 19, 2, 0F, 0F, 0F);
+		box(cape2, 120, 204, 39, 0F, 10.5F, 0.5F, 24, 21, 1, 0F, 0F, 0F);
+		box(orbit1, 121, 62, 0, 0F, -2F, 0F, 2, 24, 6, 0F, 0F, 0F);
+		box(orbit1, 122, 166, 140, 0F, 9.5F, 0F, 4, 3, 10, 0F, 0F, 0F);
+		box(orbit1, 123, 52, 105, 0F, -2F, -0.5F, 4, 18, 1, 0F, 0F, 0F);
+		box(orbit2, 124, 62, 0, 0F, -2F, 0F, 2, 24, 6, 0F, 0F, 0F);
+		box(orbit2, 125, 166, 140, 0F, 9.5F, 0F, 4, 3, 10, 0F, 0F, 0F);
+		box(orbit2, 126, 52, 105, 0F, -2F, -0.5F, 4, 18, 1, 0F, 0F, 0F);
+		box(orbit3, 127, 62, 0, 0F, -2F, 0F, 2, 24, 6, 0F, 0F, 0F);
+		box(orbit3, 128, 166, 140, 0F, 9.5F, 0F, 4, 3, 10, 0F, 0F, 0F);
+		box(orbit3, 129, 52, 105, 0F, -2F, -0.5F, 4, 18, 1, 0F, 0F, 0F);
+		box(orbit4, 130, 62, 0, 0F, -2F, 0F, 2, 24, 6, 0F, 0F, 0F);
+		box(orbit4, 131, 166, 140, 0F, 9.5F, 0F, 4, 3, 10, 0F, 0F, 0F);
+		box(orbit4, 132, 52, 105, 0F, -2F, -0.5F, 4, 18, 1, 0F, 0F, 0F);
 		return LayerDefinition.create(mesh, 256, 256);
 	}
 }

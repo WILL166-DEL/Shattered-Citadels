@@ -18,4 +18,15 @@ public final class BossRenderState extends LivingEntityRenderState {
 	/** 1, and back to 0 at the end of the attack. */
 	public float settle;
 	public float collapse;
+	/** Ticks since the attack began, and when it lands. */
+	public float moveTime;
+	public float moveWindup;
+	public float flinch;
+	/** 1 in the air, 0 on the ground, smoothed. */
+	public float airborne;
+	/** Speed along and across the direction the boss is facing. */
+	public float forward;
+	public float side;
+	/** Turning speed. */
+	public float lean;
 }

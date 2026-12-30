@@ -67,20 +67,23 @@ public final class KillTracker extends SavedData {
 
 	private static final Codec<KillTracker> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Codec.unboundedMap(Codec.STRING, Progress.CODEC).optionalFieldOf("groups", Map.of()).forGetter(tracker -> tracker.groups),
-			Ritual.CODEC.listOf().optionalFieldOf("rituals", List.of()).forGetter(tracker -> tracker.rituals)
+			Ritual.CODEC.listOf().optionalFieldOf("rituals", List.of()).forGetter(tracker -> tracker.rituals),
+			GlobalPos.CODEC.listOf().optionalFieldOf("portals", List.of()).forGetter(tracker -> tracker.portals)
 	).apply(instance, KillTracker::new));
 
 	public static final SavedDataType<KillTracker> TYPE = new SavedDataType<>(ShatteredCitadels.id("progress"), KillTracker::new, CODEC, null);
 
 	private final Map<String, Progress> groups = new HashMap<>();
 	private final List<Ritual> rituals = new ArrayList<>();
+	private final List<GlobalPos> portals = new ArrayList<>();
 
 	public KillTracker() {
 	}
 
-	private KillTracker(Map<String, Progress> groups, List<Ritual> rituals) {
+	private KillTracker(Map<String, Progress> groups, List<Ritual> rituals, List<GlobalPos> portals) {
 		this.groups.putAll(groups);
 		this.rituals.addAll(rituals);
+		this.portals.addAll(portals);
 	}
 
 	public static KillTracker get(MinecraftServer server) {
@@ -122,8 +125,20 @@ public final class KillTracker extends SavedData {
 		return groups.values().stream().anyMatch(Progress::dragonSlain);
 	}
 
+	public List<GlobalPos> portals() {
+		return portals;
+	}
+
+	public void addPortal(GlobalPos portal) {
+		if (!portals.contains(portal)) {
+			portals.add(portal);
+			setDirty();
+		}
+	}
+
 	public void reset() {
 		groups.clear();
+		portals.clear();
 		rituals.clear();
 		setDirty();
 	}

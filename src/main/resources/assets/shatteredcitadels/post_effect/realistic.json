@@ -1,0 +1,164 @@
+{
+  "targets": {
+    "swap": {},
+    "a": {
+      "width": 480,
+      "height": 270
+    },
+    "b": {
+      "width": 480,
+      "height": 270
+    }
+  },
+  "passes": [
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "shatteredcitadels:post/glow_pick",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "minecraft:main",
+          "bilinear": true
+        }
+      ],
+      "output": "a"
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "shatteredcitadels:post/glow_blur",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "a",
+          "bilinear": true
+        }
+      ],
+      "output": "b",
+      "uniforms": {
+        "BlurConfig": [
+          {
+            "name": "BlurDir",
+            "type": "vec2",
+            "value": [
+              1.0,
+              0.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "shatteredcitadels:post/glow_blur",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "b",
+          "bilinear": true
+        }
+      ],
+      "output": "a",
+      "uniforms": {
+        "BlurConfig": [
+          {
+            "name": "BlurDir",
+            "type": "vec2",
+            "value": [
+              0.0,
+              1.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "shatteredcitadels:post/glow_blur",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "a",
+          "bilinear": true
+        }
+      ],
+      "output": "b",
+      "uniforms": {
+        "BlurConfig": [
+          {
+            "name": "BlurDir",
+            "type": "vec2",
+            "value": [
+              3.0,
+              0.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "shatteredcitadels:post/glow_blur",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "b",
+          "bilinear": true
+        }
+      ],
+      "output": "a",
+      "uniforms": {
+        "BlurConfig": [
+          {
+            "name": "BlurDir",
+            "type": "vec2",
+            "value": [
+              0.0,
+              3.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "shatteredcitadels:post/realistic",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "minecraft:main"
+        },
+        {
+          "sampler_name": "Glow",
+          "target": "a",
+          "bilinear": true
+        }
+      ],
+      "output": "swap"
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "minecraft:post/blit",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "swap"
+        }
+      ],
+      "output": "minecraft:main",
+      "uniforms": {
+        "BlitConfig": [
+          {
+            "name": "ColorModulate",
+            "type": "vec4",
+            "value": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -60,6 +60,17 @@ public final class BossRenderer extends LivingEntityRenderer<CitadelBoss, BossRe
 		} else {
 			state.windup = state.release = state.settle = 0;
 		}
+
+		state.moveTime = move == null ? 0 : boss.moveTicks() + partialTick;
+		state.moveWindup = move == null ? 1 : move.windup();
+		state.flinch = boss.hurtTime > 0 && boss.deathTime == 0 ? Mth.clamp((boss.hurtTime - partialTick) / 10, 0, 1) : 0;
+		boss.motion.update(boss, partialTick);
+		state.airborne = boss.motion.airborne;
+		state.forward = boss.motion.forward;
+		state.side = boss.motion.side;
+		state.lean = boss.motion.lean;
+		// The red flash of a dying mob would hide the whole death animation.
+		state.hasRedOverlay = boss.hurtTime > 5 && boss.deathTime == 0;
 	}
 
 	@Override

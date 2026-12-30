@@ -3,7 +3,7 @@
   "id": "shatteredcitadels",
   "version": "${version}",
   "name": "ShatteredCitadels",
-  "description": "Five destructive bosses in their own citadels. Beat four of them to tear open the End, where the Awakened Dragon waits.",
+  "description": "Five destructive bosses in their own citadels, an Awakened Dragon behind them, a cybernetic map to find them, and a realistic look for the world.",
   "authors": [
     "WILL166-DEL"
   ],
@@ -16,15 +16,26 @@
     ],
     "client": [
       "dev.shatteredcitadels.client.ShatteredCitadelsClient"
+    ],
+    "preLaunch": [
+      "dev.shatteredcitadels.client.look.ShaderPackInstaller"
     ]
   },
   "mixins": [
-    "shatteredcitadels.mixins.json"
+    "shatteredcitadels.mixins.json",
+    {
+      "config": "shatteredcitadels.client.mixins.json",
+      "environment": "client"
+    }
   ],
   "depends": {
     "fabricloader": ">=0.20.1",
     "minecraft": "~26.1.2",
     "java": ">=25",
     "fabric-api": "*"
+  },
+  "suggests": {
+    "iris": "*",
+    "ironvanguardmechs": "*"
   }
 }

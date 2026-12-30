@@ -24,6 +24,9 @@ import dev.shatteredcitadels.ShatteredCitadels;
 import dev.shatteredcitadels.block.CitadelSealBlock;
 import dev.shatteredcitadels.block.CitadelSealBlockEntity;
 import dev.shatteredcitadels.item.CitadelCompassItem;
+import dev.shatteredcitadels.item.CyberMapItem;
+import dev.shatteredcitadels.item.MapBlueprintItem;
+import dev.shatteredcitadels.item.WristbandItem;
 
 public final class ModBlocks {
 	private static final List<Item> ALL = new ArrayList<>();
@@ -39,6 +42,10 @@ public final class ModBlocks {
 			ShatteredCitadels.id("citadel_seal"), FabricBlockEntityTypeBuilder.<CitadelSealBlockEntity>create(CitadelSealBlockEntity::new, CITADEL_SEAL).build());
 
 	public static final Item COMPASS = item("citadel_compass", CitadelCompassItem::new, new Item.Properties().stacksTo(1));
+
+	public static final Item CYBER_MAP = item("cyber_map", CyberMapItem::new, new Item.Properties().stacksTo(1));
+	public static final Item MAP_BLUEPRINT = item("map_blueprint", MapBlueprintItem::new, new Item.Properties().stacksTo(16));
+	public static final Item WRISTBAND = item("cyber_wristband", WristbandItem::new, new Item.Properties().stacksTo(1));
 
 	private ModBlocks() {
 	}

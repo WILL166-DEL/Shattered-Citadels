@@ -186,6 +186,7 @@ public final class EndPortalRitual {
 			level.setBlock(pos.immutable(), Blocks.END_PORTAL.defaultBlockState(), Block.UPDATE_CLIENTS);
 		}
 
+		KillTracker.get(level.getServer()).addPortal(GlobalPos.of(level.dimension(), floor));
 		Vec3 centre = Vec3.atCenterOf(floor);
 		Assault.particles(level, ParticleTypes.EXPLOSION_EMITTER, centre.add(0, 1, 0), 1, 0, 0);
 		Assault.particles(level, ParticleTypes.END_ROD, centre.add(0, 1, 0), 120, 1.5, 0.35);

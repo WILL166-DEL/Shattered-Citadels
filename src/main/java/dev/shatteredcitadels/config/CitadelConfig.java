@@ -29,6 +29,7 @@ public final class CitadelConfig {
 	public Portal portal = new Portal();
 	public Arena arena = new Arena();
 	public Dragon dragon = new Dragon();
+	public CyberMap map = new CyberMap();
 
 	public static final class Bosses {
 		public double healthMultiplier = 1.0;
@@ -101,6 +102,16 @@ public final class CitadelConfig {
 		public int summonSeconds = 4;
 	}
 
+	public static final class CyberMap {
+		/** Everyone gets a Cybernetic Map the first time they join. */
+		public boolean giveOnFirstJoin = true;
+		/** And a new one after dying, if they have none left. */
+		public boolean giveOnRespawn = true;
+		/** Show the nearest citadels on the map. */
+		public boolean showCitadels = true;
+		public boolean showPlayers = true;
+	}
+
 	public static final class Dragon {
 		public boolean replaceVanillaDragon = true;
 		public boolean onlyAfterGate = true;
@@ -171,6 +182,7 @@ public final class CitadelConfig {
 		portal = portal == null ? defaults.portal : portal;
 		arena = arena == null ? defaults.arena : arena;
 		dragon = dragon == null ? defaults.dragon : dragon;
+		map = map == null ? defaults.map : map;
 		return this;
 	}
 }

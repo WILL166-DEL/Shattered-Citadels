@@ -24,11 +24,52 @@ fabricApi {
 	}
 }
 
+// "-Piris" adds Iris and Sodium to the test game, to look at the shader pack.
+def withIris = providers.gradleProperty("iris").isPresent()
+
+repositories {
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = "Modrinth"
+				url = "https://api.modrinth.com/maven"
+			}
+		}
+		filter {
+			includeGroup "maven.modrinth"
+		}
+	}
+}
+
+if (withIris) {
+	loom.runs.configureEach {
+		vmArg "-Dshatteredcitadels.scenic=true"
+	}
+}
+
 dependencies {
 	// 26.1+ is unobfuscated: no mappings line, and "implementation" instead of "modImplementation".
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	if (withIris) {
+		localRuntime "maven.modrinth:iris:${project.iris_version}"
+		localRuntime "maven.modrinth:sodium:${project.sodium_version}"
+	}
+}
+
+// The Iris shader pack in "shaderpack/" travels inside the jar as a zip.
+def shaderPack = tasks.register("shaderPack", Zip) {
+	from "shaderpack"
+	archiveFileName = "ShatteredRealism.zip"
+	destinationDirectory = layout.buildDirectory.dir("shaderpack")
+	preserveFileTimestamps = false
+	reproducibleFileOrder = true
+}
+
+processClientResources {
+	from shaderPack
 }
 
 processResources {

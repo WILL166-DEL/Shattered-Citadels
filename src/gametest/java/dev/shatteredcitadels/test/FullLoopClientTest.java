@@ -39,11 +39,17 @@ public final class FullLoopClientTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		if (System.getProperty("shatteredcitadels.scenic") != null) {
+			ScenicTour.run(context);
+			return;
+		}
+
 		realTerrain(context);
 
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			world.getClientLevel().waitForChunksRender();
 			world.getServer().runOnServer(server -> server.setDifficulty(Difficulty.NORMAL, true));
+			MapTest.run(context, world);
 			BossKind[] order = {BossKind.WORLD_SHATTERER, BossKind.BASTION_COLOSSUS, BossKind.CALDERA_FORGEMASTER, BossKind.STORM_HERALD, BossKind.ABYSSAL_MONOLITH};
 			BlockPos death = null;
 
@@ -110,6 +116,14 @@ public final class FullLoopClientTest implements FabricClientGameTest {
 		for (int i = 0; i < 200 && !came; i++) {
 			context.waitTick();
 			came = on(world, server -> boss(server) != null);
+
+			if (came) {
+				for (int t = 0; t < 26; t++) {
+					aim(context, world);
+				}
+
+				context.takeScreenshot(name + "_emerging");
+			}
 		}
 
 		check(came, name + ": the seal did not call its boss");
@@ -146,7 +160,7 @@ public final class FullLoopClientTest implements FabricClientGameTest {
 			ServerLevel level = server.overworld();
 			boss.invulnerableTime = 0;
 			boss.hurtServer(level, level.damageSources().playerAttack(player(server)), 100_000);
-			check(boss.isAlive() && boss.getHealth() < boss.getMaxHealth(), name + " has " + boss.getHealth() + " health after one huge hit");
+			check(boss.isAlive() && boss.getHealth() < boss.getMaxHealth() && boss.getHealth() > boss.getMaxHealth() * 0.8, name + " has " + boss.getHealth() + " health after one huge hit");
 			boss.setHealth(boss.getMaxHealth() * 0.3F);
 		});
 		context.waitTicks(3);
@@ -328,23 +342,23 @@ public final class FullLoopClientTest implements FabricClientGameTest {
 
 	// ---------------------------------------------------------------- helpers
 
-	private interface OnServer<T> {
+	interface OnServer<T> {
 		T get(MinecraftServer server);
 	}
 
-	private interface Step {
+	interface Step {
 		void run(MinecraftServer server);
 	}
 
-	private static <T> T on(TestSingleplayerContext world, OnServer<T> question) {
+	static <T> T on(TestSingleplayerContext world, OnServer<T> question) {
 		return world.getServer().computeOnServer(question::get);
 	}
 
-	private static void run(TestSingleplayerContext world, Step step) {
+	static void run(TestSingleplayerContext world, Step step) {
 		world.getServer().runOnServer(step::run);
 	}
 
-	private static void view(ClientGameTestContext context, TestSingleplayerContext world, BlockPos middle, Vec3 offset, int pitch) {
+	static void view(ClientGameTestContext context, TestSingleplayerContext world, BlockPos middle, Vec3 offset, int pitch) {
 		run(world, server -> {
 			ServerPlayer player = player(server);
 			player.getAbilities().flying = true;
@@ -358,7 +372,7 @@ public final class FullLoopClientTest implements FabricClientGameTest {
 	}
 
 	/** One tick, looking at the boss or the dragon. */
-	private static void aim(ClientGameTestContext context, TestSingleplayerContext world) {
+	static void aim(ClientGameTestContext context, TestSingleplayerContext world) {
 		float[] look = on(world, server -> {
 			Entity target = boss(server) != null ? boss(server) : awakened(server);
 
@@ -373,7 +387,7 @@ public final class FullLoopClientTest implements FabricClientGameTest {
 		context.waitTick();
 	}
 
-	private static BlockPos findSeal(ServerLevel level, BlockPos corner, BossKind kind) {
+	static BlockPos findSeal(ServerLevel level, BlockPos corner, BossKind kind) {
 		for (int x = -80; x < 80; x++) {
 			for (int z = -80; z < 80; z++) {
 				if (!level.isLoaded(corner.offset(x, 0, z))) {
@@ -409,7 +423,7 @@ public final class FullLoopClientTest implements FabricClientGameTest {
 		return count(level, seal, 34, pos -> !level.getBlockState(pos).isAir());
 	}
 
-	private static CitadelBoss boss(MinecraftServer server) {
+	static CitadelBoss boss(MinecraftServer server) {
 		for (Entity entity : player(server).level().getAllEntities()) {
 			if (entity instanceof CitadelBoss boss && boss.isAlive()) {
 				return boss;
@@ -428,11 +442,11 @@ public final class FullLoopClientTest implements FabricClientGameTest {
 		return !dragons.isEmpty() && dragons.getFirst() instanceof AwakenedDragon dragon ? dragon : null;
 	}
 
-	private static ServerPlayer player(MinecraftServer server) {
+	static ServerPlayer player(MinecraftServer server) {
 		return server.getPlayerList().getPlayers().get(0);
 	}
 
-	private static void check(boolean condition, String message) {
+	static void check(boolean condition, String message) {
 		if (!condition) {
 			throw new AssertionError(message);
 		}

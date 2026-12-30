@@ -15,7 +15,11 @@ import net.minecraft.world.entity.LivingEntity;
  */
 public record Move(String id, Pose pose, int windup, int duration, int weight, double minRange, double maxRange, int minPhase, Action action) {
 	public enum Pose {
-		SLAM, THROW, SWEEP, CAST, CHARGE, ROAR
+		SLAM, THROW, SWEEP, CAST, CHARGE, ROAR, LEAP, SWIPE, SPIN, DIVE,
+		/** Climbing out of the ground when the boss is called. */
+		EMERGE,
+		/** Between two phases. */
+		ENRAGE
 	}
 
 	@FunctionalInterface

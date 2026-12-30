@@ -48,6 +48,17 @@ public class CitadelBoss extends Monster {
 	private static final double HEALTH_LIMIT = 1000;
 	private static final double SEARCH_RANGE = 52;
 	private static final int DEATH_TICKS = 60;
+	private static final int EMERGE = 100;
+	private static final int ENRAGE = 101;
+
+	/** Screen shake and dust. Set by the client only. */
+	public interface Effects {
+		void impact(CitadelBoss boss, float strength);
+
+		void footstep(CitadelBoss boss);
+	}
+
+	public static @Nullable Effects effects;
 
 	private final BossKind kind;
 	private final ServerBossEvent bar;
@@ -58,6 +69,30 @@ public class CitadelBoss extends Monster {
 	Vec3 aim = new Vec3(1, 0, 0);
 	double angle;
 
+	/** Client: smoothed movement for the model. */
+	public final Motion motion = new Motion();
+
+	public static final class Motion {
+		public float airborne;
+		public float forward;
+		public float side;
+		public float lean;
+		private float last;
+
+		public void update(CitadelBoss boss, float partialTick) {
+			float now = boss.tickCount + partialTick;
+			float step = Mth.clamp(now - last, 0, 2);
+			last = now;
+			float yaw = boss.yBodyRot * Mth.DEG_TO_RAD;
+			double dx = boss.getX() - boss.xo;
+			double dz = boss.getZ() - boss.zo;
+			forward = Mth.lerp(Math.min(1, step * 0.14F), forward, (float) (-Mth.sin(yaw) * dx + Mth.cos(yaw) * dz) * 2.2F);
+			side = Mth.lerp(Math.min(1, step * 0.14F), side, (float) (Mth.cos(yaw) * dx + Mth.sin(yaw) * dz) * 2.2F);
+			lean = Mth.lerp(Math.min(1, step * 0.15F), lean, Mth.clamp(Mth.wrapDegrees(boss.yBodyRot - boss.yBodyRotO) / 12, -1, 1));
+			airborne = Mth.lerp(Math.min(1, step * 0.45F), airborne, boss.onGround() ? 0 : 1);
+		}
+	}
+
 	private @Nullable BlockPos home;
 	private boolean fromSeal;
 	private double damageScale = 1;
@@ -66,6 +101,11 @@ public class CitadelBoss extends Monster {
 	private int lastMove = -1;
 	private int aloneTicks;
 	private int graceTicks;
+	private int footwork;
+	private double flight;
+	private int turn = 1;
+	private boolean wasInAir;
+	private int lastStep;
 	private final Set<UUID> fighters = new HashSet<>();
 
 	public CitadelBoss(EntityType<? extends CitadelBoss> type, Level level, BossKind kind) {
@@ -81,7 +121,7 @@ public class CitadelBoss extends Monster {
 	public static AttributeSupplier.Builder createAttributes(BossKind kind) {
 		return Monster.createMonsterAttributes()
 				.add(Attributes.MAX_HEALTH, Math.min(HEALTH_LIMIT, kind.defaultHealth))
-				.add(Attributes.MOVEMENT_SPEED, 0.27)
+				.add(Attributes.MOVEMENT_SPEED, 0.3)
 				.add(Attributes.ATTACK_DAMAGE, 10)
 				.add(Attributes.ARMOR, 8)
 				.add(Attributes.FOLLOW_RANGE, 64)
@@ -104,7 +144,8 @@ public class CitadelBoss extends Monster {
 		int players = Math.max(1, level.getPlayers(player -> Assault.isFairTarget(player) && player.distanceToSqr(at) < SEARCH_RANGE * SEARCH_RANGE).size());
 		boss.applyHealth(players);
 		boss.setHealth(boss.getMaxHealth());
-		boss.graceTicks = 30;
+		boss.graceTicks = MoveSets.EMERGE.duration();
+		boss.entityData.set(MOVE, EMERGE);
 		level.addFreshEntity(boss);
 		Assault.sound(level, at, SoundEvents.WITHER_SPAWN, 3, 0.7F);
 		Assault.particles(level, ParticleTypes.EXPLOSION_EMITTER, at.add(0, 2, 0), 1, 0, 0);
@@ -149,6 +190,11 @@ public class CitadelBoss extends Monster {
 	public @Nullable Move move() {
 		int index = entityData.get(MOVE) - 1;
 		List<Move> moves = MoveSets.of(kind);
+
+		if (index + 1 == EMERGE || index + 1 == ENRAGE) {
+			return index + 1 == EMERGE ? MoveSets.EMERGE : MoveSets.ENRAGE;
+		}
+
 		return index >= 0 && index < moves.size() ? moves.get(index) : null;
 	}
 
@@ -185,9 +231,45 @@ public class CitadelBoss extends Monster {
 	public void tick() {
 		super.tick();
 
-		if (level().isClientSide() && move() != null) {
-			moveTicks++;
+		if (level().isClientSide()) {
+			if (move() != null) {
+				moveTicks++;
+			}
+
+			if (effects != null) {
+				feelHeavy(effects);
+			}
 		}
+	}
+
+	/** Client: the ground answers to steps, blows and landings. */
+	private void feelHeavy(Effects effects) {
+		Move move = move();
+
+		if (move != null && moveTicks == move.windup()) {
+			switch (move.pose()) {
+				case SLAM -> effects.impact(this, 1);
+				case ENRAGE -> effects.impact(this, 0.8F);
+				case CHARGE, ROAR, EMERGE -> effects.impact(this, 0.45F);
+				default -> {
+				}
+			}
+		}
+
+		boolean inAir = !onGround();
+
+		if (wasInAir && !inAir && move != null && move.pose() == Move.Pose.LEAP) {
+			effects.impact(this, 1.3F);
+		}
+
+		wasInAir = inAir;
+		int step = Mth.floor(walkAnimation.position() * 0.45F / Mth.PI);
+
+		if (!kind.flying && step != lastStep && onGround() && walkAnimation.speed() > 0.15F) {
+			effects.footstep(this);
+		}
+
+		lastStep = step;
 	}
 
 	@Override
@@ -229,7 +311,7 @@ public class CitadelBoss extends Monster {
 			moveTicks++;
 			getNavigation().stop();
 
-			if (kind.flying) {
+			if (kind.flying && move.pose() != Move.Pose.DIVE && move.pose() != Move.Pose.LEAP && move.pose() != Move.Pose.EMERGE) {
 				hover(level, target, 0.4);
 			}
 
@@ -313,11 +395,9 @@ public class CitadelBoss extends Monster {
 
 		entityData.set(PHASE, wanted);
 		stopMove();
-		cooldown = 30;
-		graceTicks = 30;
-		Assault.sound(level, position(), kind == BossKind.STORM_HERALD ? SoundEvents.LIGHTNING_BOLT_THUNDER : SoundEvents.ENDER_DRAGON_GROWL, 3, 0.6F);
-		Assault.particles(level, ParticleTypes.EXPLOSION, position().add(0, 2, 0), 8, 2, 0);
-		Assault.burst(level, this, position(), 7, 4, Assault.Harm.HIT, 1.2);
+		cooldown = 20;
+		graceTicks = MoveSets.ENRAGE.duration();
+		entityData.set(MOVE, ENRAGE);
 	}
 
 	// ---------------------------------------------------------------- moving
@@ -329,25 +409,58 @@ public class CitadelBoss extends Monster {
 		}
 
 		getLookControl().setLookAt(target, 20, 20);
+		double distance = distanceTo(target);
+		double speed = phase() == 3 ? 1.4 : 1.15;
 
-		if (distanceTo(target) > getBbWidth() + 1.5) {
-			getNavigation().moveTo(target, phase() == 3 ? 1.35 : 1.1);
-		} else {
-			getNavigation().stop();
-			face(target.position());
+		if (distance > 11) {
+			getNavigation().moveTo(target, speed);
+			footwork = 0;
+			return;
+		}
+
+		// Close by it prowls around its target instead of standing still, and changes direction now and then.
+		if (--footwork <= 0 || getNavigation().isDone()) {
+			footwork = 18 + random.nextInt(24);
+
+			if (random.nextInt(3) == 0) {
+				turn = -turn;
+			}
+
+			Vec3 out = Assault.flat(position().subtract(target.position())).yRot(turn * (0.7F + random.nextFloat() * 0.6F));
+			double radius = getBbWidth() + 2.5 + random.nextDouble() * 3;
+			Vec3 spot = Assault.ground(level, target.getX() + out.x * radius, target.getZ() + out.z * radius, target.getY());
+
+			if (spot != null) {
+				getNavigation().moveTo(spot.x, spot.y, spot.z, speed);
+			}
 		}
 	}
 
 	/** Circles the target at a distance, a few blocks above the floor. */
 	private void hover(ServerLevel level, LivingEntity target, double speed) {
-		double turn = tickCount * 0.012;
-		double distance = kind == BossKind.ABYSSAL_MONOLITH ? 9 : 11;
+		boolean light = kind == BossKind.STORM_HERALD;
+
+		if (--footwork <= 0) {
+			footwork = light ? 30 + random.nextInt(40) : 70 + random.nextInt(60);
+			turn = random.nextBoolean() ? 1 : -1;
+
+			// A quick sidestep, so that it never drifts along a line you can predict.
+			if (light && speed == 1) {
+				Vec3 side = Assault.flat(target.position().subtract(position())).yRot(turn * Mth.HALF_PI);
+				setDeltaMovement(getDeltaMovement().add(side.scale(0.9)));
+				Assault.particles(level, ParticleTypes.ELECTRIC_SPARK, position().add(0, 1.5, 0), 20, 0.6, 0.2);
+			}
+		}
+
+		flight += turn * (light ? 0.028 : 0.014);
+		double turn = flight;
+		double distance = (light ? 9 : 8) + Math.sin(tickCount * 0.03) * 3;
 		Vec3 middle = target.position().lerp(Vec3.atCenterOf(home()), 0.35);
 		Vec3 floor = Assault.ground(level, getX(), getZ(), getY());
-		double height = Math.min(target.getY() + 3.5, floor == null ? home().getY() + 4 : floor.y + 3.5) + Math.sin(tickCount * 0.08) * 0.5;
+		double height = Math.min(target.getY() + 3.5, floor == null ? home().getY() + 4 : floor.y + 3.5) + Math.sin(tickCount * 0.07) * (light ? 1.3 : 0.7);
 		Vec3 wanted = new Vec3(middle.x + Math.cos(turn) * distance, height, middle.z + Math.sin(turn) * distance);
 		Vec3 way = wanted.subtract(position());
-		Vec3 motion = way.length() < 0.6 ? Vec3.ZERO : way.normalize().scale(Math.min(0.34, way.length() * 0.09) * speed);
+		Vec3 motion = way.length() < 0.6 ? Vec3.ZERO : way.normalize().scale(Math.min(light ? 0.5 : 0.36, way.length() * 0.1) * speed);
 		setDeltaMovement(getDeltaMovement().lerp(motion, 0.14));
 		face(target.position());
 	}
