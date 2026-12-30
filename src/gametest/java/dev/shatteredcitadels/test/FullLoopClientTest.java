@@ -39,6 +39,8 @@ public final class FullLoopClientTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		realTerrain(context);
+
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			world.getClientLevel().waitForChunksRender();
 			world.getServer().runOnServer(server -> server.setDifficulty(Difficulty.NORMAL, true));
@@ -53,8 +55,6 @@ public final class FullLoopClientTest implements FabricClientGameTest {
 			portal(context, world, death);
 			dragon(context, world);
 		}
-
-		realTerrain(context);
 	}
 
 	/** Builds one citadel, wakes its boss by walking up to the seal, sees every attack, and beats it. Returns where it died. */
@@ -221,6 +221,23 @@ public final class FullLoopClientTest implements FabricClientGameTest {
 		check(on(world, server -> awakened(server).isShielded()), "the dragon has no crystal shield");
 		run(world, server -> {
 			ServerPlayer player = player(server);
+			player.setGameMode(GameType.CREATIVE);
+			player.getAbilities().flying = true;
+			player.onUpdateAbilities();
+			player.teleportTo(0.5, 100, 45);
+		});
+
+		for (int shot = 0; shot < 4; shot++) {
+			for (int t = 0; t < 50; t++) {
+				aim(context, world);
+			}
+
+			context.takeScreenshot("dragon_flying_" + shot);
+		}
+
+		run(world, server -> {
+			ServerPlayer player = player(server);
+			player.setGameMode(GameType.SURVIVAL);
 			BlockPos top = end(server).getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, new BlockPos(30, 0, 0));
 			player.teleportTo(30.5, top.getY() + 1, 0.5);
 		});
@@ -247,6 +264,8 @@ public final class FullLoopClientTest implements FabricClientGameTest {
 				}
 			}
 
+			int lowest = on(world, server -> (int) player(server).getY());
+			check(lowest > 45, "the dragon dug the player down to " + lowest);
 			check(on(world, server -> awakened(server) != null && awakened(server).stage() == stage), "the dragon left " + stage + " too early");
 
 			if (stage != AwakenedDragon.Stage.CATACLYSM) {
@@ -269,7 +288,7 @@ public final class FullLoopClientTest implements FabricClientGameTest {
 
 		check(dead, "the dragon did not finish dying");
 		context.waitTicks(40);
-		check(on(world, server -> count(end(server), new BlockPos(0, 65, 0), 12, pos -> end(server).getBlockState(pos).is(Blocks.END_PORTAL))) >= 12, "the exit portal did not open");
+		check(on(world, server -> count(end(server), new BlockPos(0, 50, 0), 12, pos -> end(server).getBlockState(pos).is(Blocks.END_PORTAL))) >= 12, "the exit portal did not open");
 		check(on(world, server -> end(server).getDragons().isEmpty()), "a dragon is left");
 		context.waitTicks(100);
 		check(on(world, server -> end(server).getDragons().isEmpty()), "the dragon came back");

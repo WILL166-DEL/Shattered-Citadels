@@ -24,17 +24,25 @@ import dev.shatteredcitadels.config.CitadelConfig;
 public final class Destruction {
 	public static final TagKey<Block> PROTECTED = TagKey.create(Registries.BLOCK, ShatteredCitadels.id("protected_core"));
 
+	/** Lowest usual height of the End island's surface, used when there is no arena. */
+	private static final int END_SURFACE = 58;
+
 	private static long budgetTick = -1;
 	private static int spent;
 
 	private Destruction() {
 	}
 
-	/** @param home middle of the arena, or null for no limit */
+	/** @param home middle of the arena, or null for the End island */
 	public static boolean canChange(ServerLevel level, BlockPos pos, @Nullable BlockPos home) {
 		CitadelConfig.Destruction rules = CitadelConfig.get().destruction;
 
 		if (!rules.enabled || rules.respectMobGriefing && !level.getGameRules().get(GameRules.MOB_GRIEFING)) {
+			return false;
+		}
+
+		// The seal stands one block above the floor.
+		if (pos.getY() < (home == null ? END_SURFACE : home.getY() - 1) - rules.maxDepth) {
 			return false;
 		}
 

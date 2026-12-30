@@ -64,6 +64,8 @@ public final class CitadelConfig {
 		public int arenaRadius = 40;
 		/** Blocks harder than this survive. Stone 1.5, deepslate 3, obsidian 50. */
 		public double maxHardness = 50;
+		/** Bosses never dig deeper than this below the arena floor, so nobody ends up at the bottom of a shaft. */
+		public int maxDepth = 5;
 		public int maxBlocksPerTick = 160;
 		/** Share of broken blocks that fly up as falling debris. */
 		public double debrisChance = 0.18;
