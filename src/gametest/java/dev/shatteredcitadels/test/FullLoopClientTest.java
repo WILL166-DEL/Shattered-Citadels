@@ -232,7 +232,7 @@ public final class FullLoopClientTest implements FabricClientGameTest {
 				}
 			}
 
-			check(on(world, server -> awakened(server) != null && awakened(server).stage()) == stage, "the dragon left " + stage + " too early");
+			check(on(world, server -> awakened(server) != null && awakened(server).stage() == stage), "the dragon left " + stage + " too early");
 
 			if (stage != AwakenedDragon.Stage.CATACLYSM) {
 				run(world, server -> awakened(server).setHealth(awakened(server).getMaxHealth() * (stage == AwakenedDragon.Stage.CRYSTAL_AEGIS ? 0.6F : 0.3F)));
