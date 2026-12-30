@@ -25,7 +25,7 @@ public final class Destruction {
 	public static final TagKey<Block> PROTECTED = TagKey.create(Registries.BLOCK, ShatteredCitadels.id("protected_core"));
 
 	/** Lowest usual height of the End island's surface, used when there is no arena. */
-	private static final int END_SURFACE = 58;
+	private static final int END_SURFACE = 60;
 
 	private static long budgetTick = -1;
 	private static int spent;

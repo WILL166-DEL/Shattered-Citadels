@@ -205,10 +205,10 @@ def dragon():
     """Original skin on the vanilla dragon's texture layout: void-black scales split by burning violet cracks."""
     s = 256
     n, veins = noise_tile(s, 5, 12), noise_tile(s, 9, 8)
-    ridge = np.clip(1 - np.abs(veins - 0.5) * 22, 0, 1)
+    ridge = np.clip(1 - np.abs(veins - 0.5) * 15, 0, 1)
     yy, xx = np.mgrid[0:s, 0:s]
     scales = 0.78 + 0.22 * (((xx + (yy // 4 % 2) * 3) % 6 > 0) & (yy % 4 > 0))
-    base = np.stack([26 + 26 * n, 16 + 18 * n, 40 + 40 * n], -1) * scales[..., None]
+    base = np.stack([58 + 46 * n, 38 + 32 * n, 92 + 66 * n], -1) * scales[..., None]
     crack = np.array([226, 70, 255.0])
     rgb = base * (1 - ridge[..., None] * 0.85) + crack * ridge[..., None] * 0.85
     glow = crack * (ridge[..., None] ** 1.5)
@@ -225,7 +225,7 @@ def dragon():
                 alpha[top + v, u] = 255 if inside else 0
                 rib = near < 1.6 or v > 52
                 k = 0.75 + 0.5 * n[top + v, u]
-                rgb[top + v, u] = np.array([92, 60, 120]) * k if rib else np.array([52, 14, 74]) * k + crack * 0.25 * (1 - v / 55)
+                rgb[top + v, u] = np.array([150, 108, 190]) * k if rib else np.array([104, 34, 146]) * k + crack * 0.25 * (1 - v / 55)
                 hot = inside and not rib and (55 - v > reach - 3 or ridge[top + v, u] > 0.6)
                 glow[top + v, u] = crack * 0.7 if hot else 0
                 galpha[top + v, u] = 255 if hot else 0
