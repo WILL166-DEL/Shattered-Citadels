@@ -24,7 +24,6 @@ jobs:
       # Uploading through the GitHub website loses the "executable" flag, so set it again.
       - run: chmod +x ./gradlew
       - run: ./gradlew assemble --stacktrace
-      - run: rm -f build/libs/*-sources.jar; sha256sum build/libs/*.jar; echo "JAR64 $(base64 -w0 build/libs/*.jar)"
       - uses: actions/upload-artifact@v7
         with:
           name: ShatteredCitadels-jar
@@ -48,10 +47,6 @@ jobs:
       - run: chmod +x ./gradlew
       - run: ./gradlew runGameTest --stacktrace
       - run: xvfb-run -a ./gradlew runClientGameTest --stacktrace
-      - if: ${{ !cancelled() }}
-        run: |
-          sudo apt-get install -y imagemagick >/dev/null
-          for f in $(find build/run -path '*screenshots*' -name '*.png' | sort); do echo "SHOT $(basename $f .png) $(convert $f -resize 480x -quality 60 jpg:- | base64 -w0)"; done
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:

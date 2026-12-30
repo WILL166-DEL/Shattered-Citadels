@@ -217,7 +217,7 @@ src/gametest/                        automatic tests
 
 ## Notes on 26.1.2
 
-- **Only 26.1.x.** Minecraft 26.2 to 26.4 changed code this mod uses, so the jar does not load there.
+- **Only 26.1.2.** The jar is limited to the 26.1 line on purpose. 26.2 to 26.4 need their own port.
 - Minecraft is no longer obfuscated since 26.1. There is no `mappings` line in `build.gradle`, and dependencies use `implementation` instead of `modImplementation`.
 - Java 25 is required, both to build and to play.
 - `ResourceLocation` is now called `Identifier`, entities save through `ValueOutput` / `ValueInput`, and damage on the server goes through `hurtServer`.
