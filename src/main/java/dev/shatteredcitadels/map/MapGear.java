@@ -114,7 +114,12 @@ public final class MapGear {
 		if (hasMap(vehicle)) {
 			if (player.isShiftKeyDown()) {
 				vehicle.setAttached(VEHICLE_MAP, false);
-				player.addItem(new ItemStack(ModBlocks.MAP_BLUEPRINT));
+				ItemStack back = new ItemStack(ModBlocks.MAP_BLUEPRINT);
+
+				if (!player.addItem(back)) {
+					player.drop(back, false);
+				}
+
 				owner.sendOverlayMessage(Component.translatable("message.shatteredcitadels.map.removed", vehicle.getDisplayName()));
 			} else {
 				owner.sendOverlayMessage(Component.translatable("message.shatteredcitadels.map.already", vehicle.getDisplayName()));

@@ -1,6 +1,6 @@
 # ShatteredCitadels
 
-Five destructive bosses, each in its own citadel. Beat the four gatekeepers and the End tears open on the exact spot where the last one died. Inside waits the **Awakened Ender Dragon**.
+Five destructive bosses, each in its own citadel. Beat the four gatekeepers and the End tears open on the exact spot where the last one died. Inside waits the **Awakened Ender Dragon**. A **Cybernetic Map** shows the way, and a realistic look makes the world more colourful.
 
 Fabric mod for **Minecraft 26.1.2**. Mod ID: `shatteredcitadels`
 
@@ -13,15 +13,25 @@ Fabric mod for **Minecraft 26.1.2**. Mod ID: `shatteredcitadels`
 | [Fabric API](https://modrinth.com/mod/fabric-api) | the file made for 26.1.2 (tested with 0.155.5+26.1.2) | Yes |
 | Java | 25 | Yes (most launchers install it for you) |
 
-**No other mods are needed.** The models and animations are built in, so there is no GeckoLib or similar to install.
+**No other mods are needed.** Models, animations, the map and the built-in look are part of the mod.
+
+**Optional, for the best graphics:** the full shader pack *Shattered Realism* is inside this mod, but Minecraft can only run shader packs with these two mods:
+
+| | Tested with |
+|---|---|
+| [Iris Shaders](https://modrinth.com/mod/iris/versions?g=26.1.2&l=fabric) | 1.11.4 for Fabric 26.1 |
+| [Sodium](https://modrinth.com/mod/sodium/versions?g=26.1.2&l=fabric) | 0.9.2 for Fabric 26.1.2 |
+
+**Optional, for map blueprints on mechs:** IronVanguardMechs.
 
 **Multiplayer:** the server *and* every player need this mod and Fabric API. It adds new mobs and blocks, so nobody can join without it. That also goes for friends on a phone launcher. Phones have not been tested.
 
 ## Install
 
 1. Install Fabric Loader for 26.1.2.
-2. Put `shatteredcitadels-1.0.0.jar` and the Fabric API jar into your `mods` folder.
-3. Start the game. **Make a new world**, or travel to land nobody has visited yet: citadels only appear in newly generated land.
+2. Put `shatteredcitadels-1.1.0.jar` and the Fabric API jar into your `mods` folder.
+3. Optional: put the Iris and Sodium jars there too. The shader pack then switches itself on at the first start.
+4. Start the game. **Make a new world**, or travel to land nobody has visited yet: citadels only appear in newly generated land.
 
 ---
 
@@ -83,7 +93,24 @@ The five names: `bastion_colossus`, `caldera_forgemaster`, `storm_herald`, `abys
    ```
    After the death animation the exit portal opens and everyone in the End gets loot.
 
-### D. Start over
+### D. The map, the wristband and the mech
+
+1. Make a new world. A **Cybernetic Map** is in your inventory. Hold it for the small map, or press **M** for the big one.
+2. Get the other two items:
+   ```
+   /give @s shatteredcitadels:cyber_wristband
+   /give @s shatteredcitadels:map_blueprint 2
+   ```
+3. Right-click with the wristband to put it on. Press **F5** to see it on your left wrist.
+4. Right-click with a blueprint. It goes into the wristband, and the small map now stays on the screen.
+5. With IronVanguardMechs installed: right-click a mech with the second blueprint, then climb in. The map works in the cockpit.
+
+### E. The graphics
+
+- Press **K** to switch the built-in look off and on.
+- With Iris: **Options → Video Settings → Shader Packs** shows `ShatteredRealism.zip`. Switch it off there if you want to compare. The K key has no effect while a shader pack is on.
+
+### F. Start over
 
 ```
 /citadels reset
@@ -105,16 +132,45 @@ The five names: `bastion_colossus`, `caldera_forgemaster`, `storm_herald`, `abys
 
 If the server console runs a command, it applies to the shared `world` tally.
 
+## The Cybernetic Map
+
+Everyone gets one when they first join, and a new one after dying if they have none left.
+
+| Item | Recipe | What it does |
+|---|---|---|
+| Cybernetic Map | compass in the middle, redstone left and right, glass panes above and below, copper ingots in the corners | Small map while you hold it, big map with **M** or right-click |
+| Map Blueprint | redstone in the middle, paper on the four sides, lapis in the corners | Builds the map into a wristband or a mech |
+| Cybernetic Wristband | iron in the corners, leather above, redstone below, gold left and right, middle empty | Worn next to any armour. With a blueprint in it, the map is always on |
+
+- **On a mech:** right-click it with the blueprint. **Sneak and right-click with another blueprint** to take it out. If the mech is destroyed or packed up, the blueprint drops.
+- **Take the wristband off:** press M, then *Take off wristband*.
+- **On the big map:** drag to move, scroll to zoom, *Centre on me* to go back. *Hologram / natural* changes the colours.
+- The map shows land you have visited, the nearest citadels, open End portals and other players. It remembers explored land.
+- Other vehicles can use blueprints too: add them to the entity tag `shatteredcitadels:map_vehicles` with a data pack.
+
+## The graphics
+
+| | Built-in look | Shattered Realism shader pack |
+|---|---|---|
+| Needs | nothing | Iris and Sodium |
+| Gives | stronger colours, glow, contact shadows, crisper detail | also real sun shadows, moving plants and water, reflections, sun rays, soft clouds, surface relief, its own Nether and End |
+| Switch | key **K** | Options → Video Settings → Shader Packs |
+
+**Too slow?** In Shader Packs, open *Shader Pack Settings* and choose the profile LOW or MEDIUM. Shader packs need a proper graphics card.
+
+If you already use another shader pack, yours stays selected.
+
 ## The bosses
 
 | Boss | Citadel | Found in | Attacks |
 |---|---|---|---|
-| Bastion Colossus | Sunken Bastion | plains, forests, swamps | shockwave rings (**jump over them**), boulders, ram, fissures |
-| Caldera Forgemaster | Scorched Caldera | desert, badlands, savanna | hammer, magma mortar, furnace breath, eruptions |
-| Storm Herald | Storm Spire | taiga, snow, meadow, windswept hills | marked lightning, blink strike, gale, rotating storm wheel |
-| Abyssal Monolith | Ruin Core | dark forest, pale garden, jungle, some forests and swamps | void beam, homing orbs, gravity well, collapsing floor, minions |
-| World Shatterer *(optional, rarer)* | Shattered Crown | plains, desert, snow, savanna, taiga | a mix of the above, plus meteors and ten fissures at once |
+| Bastion Colossus | Sunken Bastion | plains, forests, swamps | shockwave rings (**jump over them**), backhand, leap, boulders, ram, fissures |
+| Caldera Forgemaster | Scorched Caldera | desert, badlands, savanna | spinning hammer, hammer slam, magma mortar, furnace breath, eruptions |
+| Storm Herald | Storm Spire | taiga, snow, meadow, windswept hills | marked lightning, blink strike, dive from the sky, gale, rotating storm wheel |
+| Abyssal Monolith | Ruin Core | dark forest, pale garden, jungle, some forests and swamps | void beam, crash from above, homing orbs, gravity well, collapsing floor, minions |
+| World Shatterer *(optional, rarer)* | Shattered Crown | plains, desert, snow, savanna, taiga | a blade dance and a mix of the above, plus meteors and ten fissures at once |
 
+- Bosses climb out of the ground, circle you, sidestep and roar when they get angry. Heavy steps and hits shake the screen.
 - Every attack is announced on the ground or by the boss's pose before it lands.
 - Bosses get faster and use new attacks below two thirds and below one third of their health.
 - A single hit takes at most 8% of a boss's health, so very strong modded weapons cannot end the fight in one shot. You can change this.
@@ -149,8 +205,21 @@ If the server console runs a command, it applies to the shared `world` tally.
 | `gate.finalBossMustBeLast` | false | true = the Monolith only wakes after the other three |
 | `gate.lockEndUntilCleared` | true | Stronghold portals do not work until the bosses are dead |
 | `portal.safetyRadius`, `ritualSeconds`, `snapToGroundWithin` | 5, 8, 16 | The End portal |
+| `map.giveOnFirstJoin`, `giveOnRespawn` | true | Who gets a Cybernetic Map |
+| `map.showCitadels`, `showPlayers` | true | What the map shows |
 | `dragon.replaceVanillaDragon`, `onlyAfterGate`, `awakenRespawnedDragons` | true | When the Awakened Dragon appears |
 | `dragon.health`, `shieldDamageTaken`, `minionsPerWave` | 800, 0.2, 4 | Its strength |
+
+Each player also has `config/shatteredcitadels-client.json` for their own screen. Change it while the game is closed.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `realisticLook` | true | Same as key K |
+| `screenShake` | true | false = no shaking |
+| `minimapCorner` | `"top_left"` | or `top_right`, `bottom_left`, `bottom_right` |
+| `minimapSize` | 88 | 48 to 200 |
+| `hologram` | true | false = natural map colours |
+| `saveExploredMap` | true | Remember explored land |
 
 **Protected and destructible blocks:** bosses never break blocks in the tag `shatteredcitadels:protected_core` (the Warded blocks), chests and other blocks that store something, or bedrock. The rest of the arena can break. A data pack can add blocks to that tag.
 
@@ -170,8 +239,9 @@ The vanilla dragon's own habit of flying through blocks still follows the `mobGr
 | Start a test game | `gradlew.bat runClient` | `./gradlew runClient` |
 | Automatic rule tests | `gradlew.bat runGameTest` | `./gradlew runGameTest` |
 | Automatic play-through | `gradlew.bat runClientGameTest` | `./gradlew runClientGameTest` |
+| Pictures of the shader pack | `gradlew.bat runClientGameTest -Piris` | `./gradlew runClientGameTest -Piris` |
 
-The jar is `build/libs/shatteredcitadels-1.0.0.jar`. Ignore the one ending in `-sources`.
+The jar is `build/libs/shatteredcitadels-1.1.0.jar`. Ignore the one ending in `-sources`.
 
 ## Using your own builds
 
@@ -204,9 +274,11 @@ src/main/java/dev/shatteredcitadels/
   boss/                              the five bosses, their attacks, block destruction rules
   dragon/                            Awakened Dragon and how it replaces the vanilla one
   progress/                          saved kills, gate rules, boss death listener, portal ritual
-  block/, item/, registry/           Citadel Seal, Warded blocks, compass
+  map/                               map access, blueprints, wristband, markers
+  block/, item/, registry/           Citadel Seal, Warded blocks, compass, map items
   config/, command/, mixin/
-src/client/java/...                  models, animation, renderers
+src/client/java/...                  models, animation, renderers, map screens, built-in look
+shaderpack/                          the Iris shader pack; the build puts it into the jar as a zip
 src/main/resources/
   assets/shatteredcitadels/          lang/en_us.json, textures, models, blockstates
   data/shatteredcitadels/structure/  20 .nbt arena pieces
@@ -225,6 +297,12 @@ src/gametest/                        automatic tests
 - Health above 1024 is not possible in Minecraft. Stronger bosses take proportionally less damage instead.
 - Mods that also replace the Ender Dragon or change End portals may conflict with this one.
 
+## Not tested yet
+
+- A real server with several people, and phone launchers. Shader packs often do not run on phones; the mod works without them.
+- Blueprints on a real IronVanguardMechs mech. The automatic test uses a horse in its place.
+- Speed on a real graphics card. The test machines have none.
+
 ## Problems?
 
 | Problem | Reason |
@@ -233,6 +311,9 @@ src/gametest/                        automatic tests
 | No citadels anywhere | The land was generated before the mod was installed. Travel to new land |
 | "The End is sealed" | The bosses are not beaten yet, or set `gate.lockEndUntilCleared` to false |
 | The normal dragon is there | The gate is not open yet. Check `/citadels status` |
+| No shader pack in the list | Iris or Sodium is missing, or made for another Minecraft version |
+| Two maps on the screen | Another map mod is installed. Change `minimapCorner` |
+| Keys M or K do something else | Options → Controls → Key Binds → *Shattered Citadels* |
 | The game does not start | Fabric API is missing or made for another Minecraft version, or Java is older than 25 |
 
 License: MIT
