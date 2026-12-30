@@ -1,0 +1,24 @@
+name: signatures
+on: push
+permissions:
+  contents: read
+jobs:
+  javap:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with: { distribution: microsoft, java-version: '25' }
+      - run: |
+          chmod +x gradlew; ./gradlew compileJava --no-daemon -q || true
+          CP=$(find ~/.gradle .gradle -name 'minecraft*.jar' | grep -v sources | tr '\n' ':')
+          full() { for c in "$@"; do echo "SIG ### $c"; javap -p -cp "$CP" "$c" 2>&1 | grep -vE 'lambda\$|Compiled from' | sed 's/^/SIG /'; done; }
+          B=net.minecraft.world
+          full $B.level.dimension.end.EnderDragonFight $B.entity.boss.enderdragon.EnderDragon $B.entity.boss.enderdragon.phases.EnderDragonPhase $B.entity.boss.enderdragon.EndCrystal $B.entity.Entity $B.entity.LivingEntity $B.entity.Mob $B.entity.monster.Monster $B.entity.PathfinderMob $B.level.Level $B.level.LevelAccessor $B.level.LevelWriter net.minecraft.server.level.ServerLevel $B.entity.item.FallingBlockEntity $B.entity.LightningBolt $B.entity.AreaEffectCloud $B.effect.MobEffects $B.level.block.EndPortalBlock $B.level.portal.TeleportTransition $B.level.block.state.BlockBehaviour $B.entity.projectile.Projectile $B.level.block.entity.BlockEntity $B.entity.ai.control.LookControl $B.entity.ai.navigation.PathNavigation net.minecraft.server.level.ServerBossEvent $B.BossEvent $B.level.chunk.ChunkGenerator net.minecraft.server.MinecraftServer $B.level.levelgen.structure.templatesystem.StructureTemplate net.minecraft.server.level.ServerPlayer net.minecraft.advancements.AdvancementProgress net.minecraft.server.ServerAdvancementManager $B.damagesource.DamageSources net.minecraft.commands.arguments.IdentifierArgument $B.entity.EntityReference $B.entity.EntityType $B.level.levelgen.feature.EndPodiumFeature $B.scores.Team $B.entity.boss.enderdragon.DragonFlightHistory $B.entity.ExperienceOrb
+          C=net.minecraft.client
+          full $C.renderer.entity.EnderDragonRenderer $C.renderer.entity.state.EnderDragonRenderState $C.model.geom.ModelLayers $C.renderer.entity.LivingEntityRenderer $C.renderer.entity.MobRenderer $C.renderer.entity.EntityRenderers $C.renderer.rendertype.RenderTypes $C.renderer.entity.state.LivingEntityRenderState
+          for j in $(echo $CP | tr ':' ' '); do unzip -l $j | grep -iE 'EnderDragonModel|EnderDragonRender' | sed 's/^/SIG J /'; done
+          asm() { echo "SIG ### ASM $1 $2"; javap -p -c -cp "$CP" "$1" | awk -v m="$2" '/^  [a-z].*\(/{p=index($0,m"(")>0} p' | grep -E '^  [a-z]|invoke|getfield|putfield|getstatic|if|goto|ldc|const|return' | sed -E 's/^/SIG /; s/ +/ /g'; }
+          asm $B.level.dimension.end.EnderDragonFight tick; asm $B.level.dimension.end.EnderDragonFight scanState; asm $B.level.dimension.end.EnderDragonFight createNewDragon; asm $B.level.dimension.end.EnderDragonFight findOrCreateDragon; asm $B.level.dimension.end.EnderDragonFight updateDragon; asm $B.level.dimension.end.EnderDragonFight setDragonKilled
+          asm $B.entity.boss.enderdragon.EnderDragon hurt; asm $B.entity.boss.enderdragon.EnderDragon tickDeath; asm $B.entity.boss.enderdragon.EnderDragon aiStep
+          asm $C.renderer.entity.EnderDragonRenderer submit; asm net.minecraft.server.level.ServerLevel getDragons
