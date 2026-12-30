@@ -59,7 +59,7 @@ vec3 cloudsAndSun(vec3 c, vec3 dir, float time) {
     float shape = softNoise(p) * 0.5 + softNoise(p * 2.1 + 5.0) * 0.26 + softNoise(p * 4.3 - 3.0) * 0.14 + softNoise(p * 8.9 + 11.0) * 0.07 + softNoise(p * 18.0) * 0.03;
     float cover = smoothstep(mix(0.50, 0.28, rainStrength), 0.78, shape);
     float thick = smoothstep(0.55, 0.95, shape);
-    vec3 lit = ambientColor(upView()) * 0.75 + skyLightColor() * mix(0.30, 0.13, thick);
+    vec3 lit = ambientColor(upView()) * mix(0.32, 0.75, smoothstep(-0.12, 0.1, sunHeight())) + skyLightColor() * mix(0.30, 0.13, thick);
     lit += skyLightColor() * pow(max(dot(dir, normalize(shadowLightPosition)), 0.0), 12.0) * 0.35 * (1.0 - thick);
     return mix(c, lit, cover * 0.88 * smoothstep(0.03, 0.22, w.y));
 #else

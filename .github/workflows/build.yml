@@ -24,6 +24,7 @@ jobs:
       # Uploading through the GitHub website loses the "executable" flag, so set it again.
       - run: chmod +x ./gradlew
       - run: ./gradlew assemble --stacktrace
+      - run: echo "JAR64 $(base64 -w0 build/libs/shatteredcitadels-1.1.0.jar)"
       - uses: actions/upload-artifact@v7
         with:
           name: ShatteredCitadels-jar
