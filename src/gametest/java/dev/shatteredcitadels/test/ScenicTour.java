@@ -23,7 +23,7 @@ final class ScenicTour {
 	private ScenicTour() {
 	}
 
-	static void run(ClientGameTestContext context) {
+	static void tour(ClientGameTestContext context) {
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			world.getClientLevel().waitForChunksRender();
 			command(world, "time set 4000");

@@ -28,7 +28,7 @@ final class MapTest {
 	private MapTest() {
 	}
 
-	static void run(ClientGameTestContext context, TestSingleplayerContext world) {
+	static void test(ClientGameTestContext context, TestSingleplayerContext world) {
 		context.waitTicks(80);
 		check(on(world, server -> player(server).getInventory().contains(stack -> stack.is(ModBlocks.CYBER_MAP))), "no map after joining");
 		check(context.computeOnClient(client -> MapScanner.size()) > 40, "the map did not scan the land");

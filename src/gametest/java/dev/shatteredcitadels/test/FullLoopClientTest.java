@@ -40,7 +40,7 @@ public final class FullLoopClientTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		if (System.getProperty("shatteredcitadels.scenic") != null) {
-			ScenicTour.run(context);
+			ScenicTour.tour(context);
 			return;
 		}
 
@@ -49,7 +49,7 @@ public final class FullLoopClientTest implements FabricClientGameTest {
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			world.getClientLevel().waitForChunksRender();
 			world.getServer().runOnServer(server -> server.setDifficulty(Difficulty.NORMAL, true));
-			MapTest.run(context, world);
+			MapTest.test(context, world);
 			BossKind[] order = {BossKind.WORLD_SHATTERER, BossKind.BASTION_COLOSSUS, BossKind.CALDERA_FORGEMASTER, BossKind.STORM_HERALD, BossKind.ABYSSAL_MONOLITH};
 			BlockPos death = null;
 
