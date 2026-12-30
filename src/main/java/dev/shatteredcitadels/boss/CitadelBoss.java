@@ -138,7 +138,12 @@ public class CitadelBoss extends Monster {
 			return null;
 		}
 
-		boss.snapTo(at.x, at.y, at.z, 0, 0);
+		// Wakes up looking at whoever called it.
+		Player nearest = level.getNearestPlayer(at.x, at.y, at.z, SEARCH_RANGE, false);
+		float turn = nearest == null ? 0 : (float) (Math.toDegrees(Math.atan2(nearest.getZ() - at.z, nearest.getX() - at.x)) - 90);
+		boss.snapTo(at.x, at.y, at.z, turn, 0);
+		boss.setYBodyRot(turn);
+		boss.setYHeadRot(turn);
 		boss.home = seal == null ? BlockPos.containing(at) : seal;
 		boss.fromSeal = seal != null;
 		int players = Math.max(1, level.getPlayers(player -> Assault.isFairTarget(player) && player.distanceToSqr(at) < SEARCH_RANGE * SEARCH_RANGE).size());

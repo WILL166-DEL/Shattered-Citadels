@@ -365,6 +365,7 @@ def build(rig, materials):
             colour[at] = np.dstack([c, alpha])
             glow[at] = np.dstack([g, np.where(g.max(-1) > 12, 255, 0) * (alpha > 0)])
     os.makedirs(TEX + "/entity", exist_ok=True)
+    colour[..., :3] = 255 * (colour[..., :3].clip(0, 255) / 255) ** 0.76   # dark armour must stay readable at dusk
     image = Image.fromarray(colour.astype("uint8"))
     image.quantize(200, method=Image.Quantize.FASTOCTREE).save(f"{TEX}/entity/{rig.name}.png", optimize=True)
     Image.fromarray(glow.astype("uint8")).quantize(64, method=Image.Quantize.FASTOCTREE).save(f"{TEX}/entity/{rig.name}_glow.png", optimize=True)

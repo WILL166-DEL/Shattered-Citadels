@@ -57,7 +57,7 @@ public final class MapScreen extends Screen {
 		buttons.add(Button.builder(Component.translatable("screen.shatteredcitadels.map.style"), button -> {
 			ClientConfig.get().hologram = !ClientConfig.get().hologram;
 			ClientConfig.save();
-		}).bounds(0, y, 90, 20).build());
+		}).bounds(0, y, 110, 20).build());
 
 		if (!MapGear.wrist(minecraft.player).isEmpty()) {
 			buttons.add(Button.builder(Component.translatable("screen.shatteredcitadels.map.unequip"), button -> {
