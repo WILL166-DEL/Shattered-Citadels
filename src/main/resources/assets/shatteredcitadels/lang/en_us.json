@@ -26,6 +26,7 @@
   "message.shatteredcitadels.not_yet": "The seal waits. First defeat: %s",
   "message.shatteredcitadels.rematch": "%s stirs once more",
   "message.shatteredcitadels.slain": "%s has fallen! (%s/%s)",
+  "message.shatteredcitadels.slain_optional": "%s has fallen! It was not needed to open the End",
   "message.shatteredcitadels.ritual": "The last citadel has fallen. The End is tearing open at %s %s %s!",
   "message.shatteredcitadels.portal_open": "The End portal is open at %s %s %s",
   "message.shatteredcitadels.portal_in_end": "A portal into the End cannot open inside the End. Use /citadels spawn_portal_here in another dimension",

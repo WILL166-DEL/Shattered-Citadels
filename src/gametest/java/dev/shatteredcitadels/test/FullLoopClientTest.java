@@ -59,6 +59,10 @@ public final class FullLoopClientTest implements FabricClientGameTest {
 
 	/** Builds one citadel, wakes its boss by walking up to the seal, sees every attack, and beats it. Returns where it died. */
 	private static BlockPos citadel(ClientGameTestContext context, TestSingleplayerContext world, BossKind kind, BlockPos corner) {
+		return fight(context, world, kind, build(context, world, kind, corner));
+	}
+
+	private static BlockPos build(ClientGameTestContext context, TestSingleplayerContext world, BossKind kind, BlockPos corner) {
 		String name = kind.id();
 		run(world, server -> {
 			ServerPlayer player = player(server);
@@ -67,12 +71,23 @@ public final class FullLoopClientTest implements FabricClientGameTest {
 			player.onUpdateAbilities();
 			player.teleportTo(corner.getX() + 32, server.overworld().getMinY() + 60, corner.getZ() - 14);
 		});
-		context.waitTicks(60);
-		run(world, server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),
-				"place structure shatteredcitadels:" + name + " " + corner.getX() + " ~ " + corner.getZ()));
-		context.waitTicks(40);
-		BlockPos seal = on(world, server -> findSeal(server.overworld(), corner, kind));
+		BlockPos seal = null;
+
+		// The command refuses while the chunks are still loading, so try again until it works.
+		for (int attempt = 0; attempt < 12 && seal == null; attempt++) {
+			context.waitTicks(60);
+			run(world, server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),
+					"place structure shatteredcitadels:" + name + " " + corner.getX() + " ~ " + corner.getZ()));
+			context.waitTicks(10);
+			seal = on(world, server -> findSeal(server.overworld(), corner, kind));
+		}
+
 		check(seal != null, name + ": no seal, so the four pieces were not joined");
+		return seal;
+	}
+
+	private static BlockPos fight(ClientGameTestContext context, TestSingleplayerContext world, BossKind kind, BlockPos seal) {
+		String name = kind.id();
 		check(on(world, server -> server.overworld().getBlockState(seal).getValue(CitadelSealBlock.BOSS)) == kind, name + ": wrong boss in the seal");
 		int wards = on(world, server -> count(server.overworld(), seal, 30, pos -> server.overworld().getBlockState(pos).is(ModBlocks.WARDED_BRICKS)
 				|| server.overworld().getBlockState(pos).is(ModBlocks.WARDED_PILLAR)));

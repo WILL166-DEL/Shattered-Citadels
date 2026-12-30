@@ -73,6 +73,12 @@ public final class BossRenderer extends LivingEntityRenderer<CitadelBoss, BossRe
 		return 0;
 	}
 
+	/** The boss bar already says who it is. */
+	@Override
+	protected boolean shouldShowName(CitadelBoss boss, double distance) {
+		return false;
+	}
+
 	@Override
 	protected AABB getBoundingBoxForCulling(CitadelBoss boss) {
 		return super.getBoundingBoxForCulling(boss).inflate(4);

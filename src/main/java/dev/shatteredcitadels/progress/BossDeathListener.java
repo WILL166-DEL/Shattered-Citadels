@@ -73,8 +73,10 @@ public final class BossDeathListener {
 	private static void announce(MinecraftServer server, BossKind kind, KillTracker.Progress progress) {
 		int done = EndGate.countedKills(progress);
 		int needed = EndGate.neededKills();
-		Announcer.chat(server, Component.translatable("message.shatteredcitadels.slain", kind.displayName(), Math.min(done, needed), needed)
-				.withStyle(ChatFormatting.LIGHT_PURPLE));
+		Component message = EndGate.required().contains(kind)
+				? Component.translatable("message.shatteredcitadels.slain", kind.displayName(), Math.min(done, needed), needed)
+				: Component.translatable("message.shatteredcitadels.slain_optional", kind.displayName());
+		Announcer.chat(server, message.copy().withStyle(ChatFormatting.LIGHT_PURPLE));
 		Announcer.sound(server, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 0.8F, 0.8F);
 	}
 }
