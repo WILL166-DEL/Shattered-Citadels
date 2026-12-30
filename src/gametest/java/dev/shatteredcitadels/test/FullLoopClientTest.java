@@ -71,7 +71,7 @@ public final class FullLoopClientTest implements FabricClientGameTest {
 		run(world, server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),
 				"place structure shatteredcitadels:" + name + " " + corner.getX() + " ~ " + corner.getZ()));
 		context.waitTicks(40);
-		BlockPos seal = on(world, server -> findSeal(server.overworld(), corner));
+		BlockPos seal = on(world, server -> findSeal(server.overworld(), corner, kind));
 		check(seal != null, name + ": no seal, so the four pieces were not joined");
 		check(on(world, server -> server.overworld().getBlockState(seal).getValue(CitadelSealBlock.BOSS)) == kind, name + ": wrong boss in the seal");
 		int wards = on(world, server -> count(server.overworld(), seal, 30, pos -> server.overworld().getBlockState(pos).is(ModBlocks.WARDED_BRICKS)
@@ -282,7 +282,7 @@ public final class FullLoopClientTest implements FabricClientGameTest {
 					player.teleportTo(start.getX() + 8, 150, start.getZ() + 8);
 				});
 				context.waitTicks(200);
-				BlockPos seal = on(world, server -> findSeal(server.overworld(), start.offset(-24, 0, -24)));
+				BlockPos seal = on(world, server -> findSeal(server.overworld(), start, kind));
 				check(seal != null, kind.id() + " generated without a seal near " + start);
 				view(context, world, seal, new Vec3(0, 40, -62), 33);
 				context.takeScreenshot("terrain_" + kind.id());
@@ -339,9 +339,9 @@ public final class FullLoopClientTest implements FabricClientGameTest {
 		context.waitTick();
 	}
 
-	private static BlockPos findSeal(ServerLevel level, BlockPos corner) {
-		for (int x = -40; x < 104; x++) {
-			for (int z = -40; z < 104; z++) {
+	private static BlockPos findSeal(ServerLevel level, BlockPos corner, BossKind kind) {
+		for (int x = -80; x < 80; x++) {
+			for (int z = -80; z < 80; z++) {
 				if (!level.isLoaded(corner.offset(x, 0, z))) {
 					continue;
 				}
@@ -351,7 +351,7 @@ public final class FullLoopClientTest implements FabricClientGameTest {
 				for (int y = top; y > top - 40; y--) {
 					BlockPos pos = new BlockPos(corner.getX() + x, y, corner.getZ() + z);
 
-					if (level.getBlockState(pos).is(ModBlocks.CITADEL_SEAL)) {
+					if (level.getBlockState(pos).is(ModBlocks.CITADEL_SEAL) && level.getBlockState(pos).getValue(CitadelSealBlock.BOSS) == kind) {
 						return pos;
 					}
 				}
