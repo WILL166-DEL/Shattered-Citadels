@@ -24,7 +24,6 @@ jobs:
       # Uploading through the GitHub website loses the "executable" flag, so set it again.
       - run: chmod +x ./gradlew
       - run: ./gradlew assemble --stacktrace
-      - run: echo "JAR64 $(base64 -w0 build/libs/shatteredcitadels-1.1.0.jar)"
       - uses: actions/upload-artifact@v7
         with:
           name: ShatteredCitadels-jar
@@ -48,10 +47,6 @@ jobs:
       - run: chmod +x ./gradlew
       - run: ./gradlew runGameTest --stacktrace
       - run: xvfb-run -a ./gradlew runClientGameTest --stacktrace
-      - if: ${{ !cancelled() }}
-        run: |
-          sudo apt-get install -y imagemagick >/dev/null
-          for f in $(find build/run -path '*screenshots*' -name '*.png' | sort); do echo "SHOT $(basename $f .png) $(convert $f -resize 480x -quality 60 jpg:- | base64 -w0)"; done
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
@@ -72,15 +67,10 @@ jobs:
         with:
           distribution: microsoft
           java-version: '25'
-      - run: sudo apt-get update && sudo apt-get install -y xvfb mesa-vulkan-drivers libgl1-mesa-dri imagemagick
+      - run: sudo apt-get update && sudo apt-get install -y xvfb mesa-vulkan-drivers libgl1-mesa-dri
       - run: chmod +x ./gradlew
-      - run: |
-          for m in iris sodium; do curl -s "https://api.modrinth.com/v2/project/$m/version?loaders=%5B%22fabric%22%5D&game_versions=%5B%2226.1.2%22%5D" | python3 -c "import json,sys;[print('VERSION','$m',v['version_number'],v['version_type']) for v in json.load(sys.stdin)[:12]]"; done
       - run: xvfb-run -a ./gradlew runClientGameTest -Piris --stacktrace
         timeout-minutes: 8
-      - if: ${{ !cancelled() }}
-        run: |
-          for f in $(find build/run -path '*screenshots*' -name '*.png' | sort); do echo "SHOT $(basename $f .png) $(convert $f -resize 854x -quality 72 jpg:- | base64 -w0)"; done
 
   release:
     name: Publish a release
