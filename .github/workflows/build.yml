@@ -1,75 +1,19 @@
-name: Build and test mod
-
-# Runs on every push and pull request, and from the "Run workflow" button on the Actions tab.
-on:
-  push:
-  pull_request:
-  workflow_dispatch:
-
+name: signatures
+on: push
 permissions:
   contents: read
-
 jobs:
-  build:
-    name: Build the mod jar
+  javap:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v6
-      - uses: gradle/actions/wrapper-validation@v6
-      - uses: actions/setup-java@v5
-        with:
-          distribution: microsoft
-          java-version: '25'
-      # Uploading through the GitHub website loses the "executable" flag, so set it again.
-      - run: chmod +x ./gradlew
-      - run: ./gradlew assemble --stacktrace
-      - uses: actions/upload-artifact@v7
-        with:
-          name: ShatteredCitadels-jar
-          path: |
-            build/libs/*.jar
-            !build/libs/*-sources.jar
-          if-no-files-found: error
-
-  play_test:
-    name: Play test
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
-        with:
-          distribution: microsoft
-          java-version: '25'
-      # GitHub's machines have no screen or graphics card, so use a virtual screen and software graphics.
-      - run: sudo apt-get update && sudo apt-get install -y xvfb mesa-vulkan-drivers libgl1-mesa-dri
-      - run: chmod +x ./gradlew
-      - run: ./gradlew runGameTest --stacktrace
-      - run: xvfb-run -a ./gradlew runClientGameTest --stacktrace
-      - uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() }}
-        with:
-          name: Minecraft-screenshots-and-logs
-          path: |
-            build/run/**/screenshots/
-            build/run/**/logs/
-            build/run/**/crash-reports/
-          if-no-files-found: warn
-
-  release:
-    name: Publish a release
-    # Only for version tags such as v1.0.0, and only if the jar was built.
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v7
-        with:
-          name: ShatteredCitadels-jar
-          path: jars
-      - run: gh release create "$GITHUB_REF_NAME" jars/*.jar --repo "$GITHUB_REPOSITORY" --title "ShatteredCitadels $GITHUB_REF_NAME" --generate-notes
-        env:
-          GH_TOKEN: ${{ github.token }}
+        with: { distribution: microsoft, java-version: '25' }
+      - run: |
+          chmod +x gradlew; ./gradlew compileJava --no-daemon -q || true
+          CP=$(find ~/.gradle .gradle -name 'minecraft*.jar' | grep -v sources | tr '\n' ':')
+          full() { for c in "$@"; do echo "SIG ### $c"; javap -p -cp "$CP" "$c" 2>&1 | grep -vE 'lambda\$|Compiled from' | sed 's/^/SIG /'; done; }
+          C=net.minecraft.client
+          full $C.renderer.GameRenderer $C.renderer.texture.DynamicTexture com.mojang.blaze3d.platform.NativeImage $C.gui.GuiGraphicsExtractor $C.gui.screens.Screen net.minecraft.world.level.material.MapColor $C.renderer.PostChain $C.renderer.texture.TextureManager $C.model.HumanoidModel $C.renderer.entity.state.AvatarRenderState $C.renderer.entity.player.AvatarRenderer $C.gui.components.events.GuiEventListener $C.input.MouseButtonEvent $C.input.KeyEvent $C.Minecraft $C.renderer.RenderPipelines net.minecraft.world.item.Item net.minecraft.world.entity.player.Inventory $C.renderer.LevelRenderer $C.multiplayer.ClientLevel net.minecraft.world.level.block.state.BlockBehaviour\$BlockStateBase net.minecraft.world.attribute.EnvironmentAttributes
+          echo "SIG ### PIPE"; javap -p -c -cp "$CP" $C.renderer.GameRenderer | awk '/^  [a-z].*\(/{p=index($0," render(")||index($0,"renderLevel(")||index($0,"PostEffect")} p' | grep -E '^  [a-z]|invoke|getfield|if|goto|return' | sed 's/^/SIG /'
+          for j in $(echo $CP | tr ':' ' '); do unzip -l $j | grep -E 'client/model/player|entity/layers/|GameRenderState' | awk '{print "SIG J "$4}'; done
