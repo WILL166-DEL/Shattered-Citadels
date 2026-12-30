@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "shatteredcitadels-test",
+  "version": "1.0.0",
+  "name": "ShatteredCitadels tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "dev.shatteredcitadels.test.RulesGameTest"
+    ],
+    "fabric-client-gametest": [
+      "dev.shatteredcitadels.test.FullLoopClientTest"
+    ]
+  }
+}

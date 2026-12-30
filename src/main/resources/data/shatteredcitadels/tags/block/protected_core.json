@@ -1,0 +1,11 @@
+{
+  "values": [
+    "shatteredcitadels:warded_bricks",
+    "shatteredcitadels:warded_pillar",
+    "shatteredcitadels:warded_lamp",
+    "shatteredcitadels:citadel_seal",
+    "minecraft:end_portal_frame",
+    "minecraft:end_portal",
+    "minecraft:reinforced_deepslate"
+  ]
+}

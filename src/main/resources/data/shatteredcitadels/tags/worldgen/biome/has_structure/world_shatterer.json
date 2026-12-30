@@ -1,0 +1,11 @@
+{
+  "values": [
+    "minecraft:plains",
+    "minecraft:desert",
+    "minecraft:snowy_plains",
+    "minecraft:ice_spikes",
+    "minecraft:mushroom_fields",
+    "minecraft:savanna",
+    "minecraft:taiga"
+  ]
+}

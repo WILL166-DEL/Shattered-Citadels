@@ -1,0 +1,10 @@
+{
+  "values": [
+    "minecraft:dark_forest",
+    "minecraft:pale_garden",
+    "#minecraft:is_jungle",
+    "minecraft:old_growth_birch_forest",
+    "minecraft:swamp",
+    "minecraft:forest"
+  ]
+}

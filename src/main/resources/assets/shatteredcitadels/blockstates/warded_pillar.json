@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "shatteredcitadels:block/warded_pillar",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "shatteredcitadels:block/warded_pillar"
+    },
+    "axis=z": {
+      "model": "shatteredcitadels:block/warded_pillar",
+      "x": 90
+    }
+  }
+}

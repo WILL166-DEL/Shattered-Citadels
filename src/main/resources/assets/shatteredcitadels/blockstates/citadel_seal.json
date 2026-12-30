@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "state=dormant": {
+      "model": "shatteredcitadels:block/citadel_seal_dormant"
+    },
+    "state=active": {
+      "model": "shatteredcitadels:block/citadel_seal_active"
+    },
+    "state=cleared": {
+      "model": "shatteredcitadels:block/citadel_seal_cleared"
+    }
+  }
+}

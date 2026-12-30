@@ -1,0 +1,7 @@
+{
+	"required": true,
+	"package": "dev.shatteredcitadels.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": ["EndPortalBlockMixin", "EnderDragonFightAccessor", "ServerLevelMixin"],
+	"injectors": { "defaultRequire": 1 }
+}

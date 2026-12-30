@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "shatteredcitadels:block/citadel_seal_top_dormant",
+    "side": "shatteredcitadels:block/citadel_seal_side_dormant"
+  }
+}

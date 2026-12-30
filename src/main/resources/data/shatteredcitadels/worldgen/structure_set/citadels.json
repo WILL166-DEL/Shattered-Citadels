@@ -1,0 +1,30 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 731904556,
+    "separation": 12,
+    "spacing": 28
+  },
+  "structures": [
+    {
+      "structure": "shatteredcitadels:bastion_colossus",
+      "weight": 3
+    },
+    {
+      "structure": "shatteredcitadels:caldera_forgemaster",
+      "weight": 3
+    },
+    {
+      "structure": "shatteredcitadels:storm_herald",
+      "weight": 3
+    },
+    {
+      "structure": "shatteredcitadels:abyssal_monolith",
+      "weight": 3
+    },
+    {
+      "structure": "shatteredcitadels:world_shatterer",
+      "weight": 1
+    }
+  ]
+}
