@@ -58,6 +58,9 @@ void main() {
 #endif
 
     outColor = vec4(toLinear(c.rgb), c.a);
+#ifdef GLOWING
+    outColor.rgb *= 2.0;
+#endif
     outData = vec4(light, mat, 1.0);
     outNormal = vec4(n * 0.5 + 0.5, 1.0);
 }

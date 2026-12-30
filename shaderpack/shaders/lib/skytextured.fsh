@@ -9,7 +9,7 @@ void main() {
 #if DIM == 2
     discard;
 #endif
+    if (renderStage == MC_RENDER_STAGE_SUN) discard;   // the round sun is painted in the deferred pass
     vec4 c = texture(gtexture, uv) * tint;
-    float power = renderStage == MC_RENDER_STAGE_SUN ? 14.0 : 1.6;
-    outColor = vec4(toLinear(c.rgb) * power, c.a);
+        outColor = vec4(toLinear(c.rgb) * 1.8, c.a);
 }

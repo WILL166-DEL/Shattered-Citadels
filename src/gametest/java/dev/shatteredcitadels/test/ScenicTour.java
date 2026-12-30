@@ -46,8 +46,7 @@ final class ScenicTour {
 			BlockPos start = on(world, server -> server.overworld().getRespawnData().pos());
 			shots(context, world, start, "land");
 			BlockPos sea = on(world, server -> {
-				var found = server.overworld().findClosestBiome3d(biome -> biome.is(net.minecraft.world.level.biome.Biomes.RIVER)
-						|| biome.is(net.minecraft.world.level.biome.Biomes.BEACH), start, 3000, 32, 64);
+				var found = server.overworld().findClosestBiome3d(biome -> biome.is(net.minecraft.tags.BiomeTags.IS_OCEAN), start, 3000, 32, 64);
 				return found == null ? start : found.getFirst();
 			});
 			shots(context, world, sea, "water");
@@ -63,7 +62,7 @@ final class ScenicTour {
 	private static void shots(ClientGameTestContext context, TestSingleplayerContext world, BlockPos at, String name) {
 		run(world, server -> player(server).teleportTo(at.getX(), 100, at.getZ()));
 		context.waitTicks(100);
-		run(world, server -> player(server).teleportTo(at.getX(), server.overworld().getHeight(Heightmap.Types.MOTION_BLOCKING, at.getX(), at.getZ()) + 7, at.getZ()));
+		run(world, server -> player(server).teleportTo(at.getX(), server.overworld().getHeight(Heightmap.Types.MOTION_BLOCKING, at.getX(), at.getZ()) + (name.equals("water") ? 3 : 7), at.getZ()));
 		int[] times = {3500, 12100, 18000};
 		String[] names = {"day", "dusk", "night"};
 

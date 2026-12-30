@@ -21,9 +21,9 @@ void main() {
     // Eyes adapt: caves get a little brighter, open fields a little darker.
 #if DIM == 0
     float sky = float(eyeBrightnessSmooth.y) / 240.0;
-    c *= mix(1.35, 0.72, sky) * EXPOSURE;
+    c *= mix(1.35, 0.76, sky) * EXPOSURE;
 #else
-    c *= 1.05 * EXPOSURE;
+    c *= (DIM == 1 ? 1.35 : 1.05) * EXPOSURE;
 #endif
     c = film(c);
     c = pow(c, vec3(1.0 / 2.2));

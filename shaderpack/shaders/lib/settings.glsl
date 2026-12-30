@@ -14,6 +14,12 @@ const float shadowDistance = 128.0; // [64.0 96.0 128.0 160.0 192.0 256.0]
 #define SATURATION 1.0 // [0.0 0.6 0.8 0.9 1.0 1.1 1.2 1.4]
 #define CONTRAST 1.0 // [0.7 0.85 1.0 1.15 1.3]
 
+// Iris only lists switches that it sees used like this.
+#ifdef GODRAYS
+#endif
+#ifdef BUMP
+#endif
+
 const float sunPathRotation = -32.0;
 const float shadowIntervalSize = 2.0;
 const float ambientOcclusionLevel = 0.6;

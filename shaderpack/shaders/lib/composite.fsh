@@ -78,7 +78,7 @@ void main() {
         float fresnel = 0.025 + 0.975 * pow(1.0 - facing, 5.0);
         vec3 dir = reflect(eye, n);
         if (dot(dir, flatN) < 0.0) dir = reflect(dir, flatN);
-        vec3 sky = skyColor(dir) * smoothstep(0.2, 0.9, data.g);
+        vec3 sky = min(cloudsAndSun(skyColor(dir), dir, frameTimeCounter), 6.0) * smoothstep(0.2, 0.9, data.g);
 #ifdef REFLECTIONS
         vec4 seen = mirror(view, dir, dither);
         sky = mix(sky, seen.rgb, seen.a);
@@ -107,7 +107,7 @@ void main() {
             c = mix(c, skyColor(normalize(eye + upView() * 0.06)), max(haze * eyeSky, border));
         }
 #elif DIM == 1
-        c = mix(c, toLinear(fogColor) * 0.9, 1.0 - exp(-distance_ * 0.011));
+        c = mix(c, netherFog(), 1.0 - exp(-distance_ * 0.010));
 #else
         if (front < 1.0) c = mix(c, vec3(0.055, 0.025, 0.10), 1.0 - exp(-distance_ * 0.0042));
 #endif

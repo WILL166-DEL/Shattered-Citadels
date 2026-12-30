@@ -1,7 +1,7 @@
 #include "/lib/settings.glsl"
 uniform sampler2D gtexture;
 uniform mat4 gbufferModelView, gbufferModelViewInverse;
-uniform vec3 sunPosition, fogColor;
+uniform vec3 sunPosition, shadowLightPosition, fogColor, cameraPosition;
 uniform float rainStrength, frameTimeCounter, alphaTestRef;
 uniform vec4 entityColor;
 #include "/lib/waves.glsl"

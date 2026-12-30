@@ -2,7 +2,7 @@
 #include "/lib/settings.glsl"
 uniform sampler2D gtexture;
 uniform mat4 gbufferModelView, gbufferModelViewInverse;
-uniform vec3 sunPosition, fogColor;
+uniform vec3 sunPosition, shadowLightPosition, fogColor, cameraPosition;
 uniform float rainStrength, frameTimeCounter, alphaTestRef;
 #include "/lib/sky.glsl"
 in vec2 uv;
@@ -25,8 +25,12 @@ void main() {
 #elif defined BEAM
     c.rgb = toLinear(c.rgb) * 3.0;
 #else
-    c.rgb = toLinear(c.rgb) * (ambientColor(upView()) * light.y + torchColor(light.x) + 0.05);
+    // Sparks and portals carry full light of both kinds: they shine by themselves, in their own colour.
+    if (light.x > 0.96 && light.y > 0.96) c.rgb = toLinear(c.rgb) * 2.4;
+    else c.rgb = toLinear(c.rgb) * (ambientColor(upView()) * light.y + skyLightColor() * 0.25 * light.y * light.y + torchColor(light.x) + 0.05);
+#ifdef WEATHER
     c.a *= 0.7;
+#endif
 #endif
     outColor = c;
 }

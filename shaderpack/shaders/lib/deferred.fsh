@@ -66,7 +66,7 @@ void main() {
     vec3 view = viewPos(uv, depth);
 
     if (depth >= 1.0) {
-        outColor = vec4(skyColor(normalize(view)) + albedo * (1.0 - rainStrength * 0.9), 1.0);
+        outColor = vec4(cloudsAndSun(skyColor(normalize(view)) + albedo * (1.0 - rainStrength * 0.9), normalize(view), frameTimeCounter), 1.0);
         return;
     }
 
