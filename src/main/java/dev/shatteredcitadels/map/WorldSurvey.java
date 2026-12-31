@@ -27,6 +27,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BiomeTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.biome.Biome;
@@ -34,7 +35,9 @@ import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.material.MapColor;
 
@@ -53,6 +56,7 @@ public final class WorldSurvey {
 	private static final int MAX_CACHED = 3000;
 	/** Under a roof, the map shows the first floor below this height. */
 	private static final int BELOW_ROOF = 100;
+	private static final int CELL = 8;
 
 	/** C2S: please draw these tiles of the dimension I am in. One sample every "step" blocks. */
 	public record Request(int step, List<Long> tiles) implements CustomPacketPayload {
@@ -241,6 +245,8 @@ public final class WorldSurvey {
 
 				if (quick) {
 					overworld(generator, random, x, z, land, i);
+				} else if (generator instanceof NoiseBasedChunkGenerator noise) {
+					noise(level, noise, random, x, z, land, i);
 				} else {
 					column(level, generator, random, x, z, land, i);
 				}
@@ -255,7 +261,7 @@ public final class WorldSurvey {
 		Climate.Sampler sampler = random.sampler();
 		int sea = generator.getSeaLevel();
 		float below = Climate.unquantizeCoord(sampler.sample(x >> 2, 16, z >> 2).depth());
-		int height = Math.clamp(Math.round(64 + below * 128), -60, 300);
+		int height = Math.clamp(Math.round(67 + below * 128), -60, 300);
 		Holder<Biome> biome = generator.getBiomeSource().getNoiseBiome(x >> 2, height >> 2, z >> 2, sampler);
 		BlockPos top = new BlockPos(x, Math.max(height, sea), z);
 		boolean cold = biome.value().coldEnoughToSnow(top, sea);
@@ -303,7 +309,47 @@ public final class WorldSurvey {
 		return dice < 5 ? MapColor.PLANT : MapColor.GRASS;
 	}
 
-	/** Works for every kind of world: looks at the bare rock of this spot from top to bottom. */
+	/** Nether, End and dimensions of other mods: asks the noise for rock or air every eight blocks, from top to bottom. */
+	private static void noise(ServerLevel level, NoiseBasedChunkGenerator generator, RandomState random, int x, int z, LandTile land, int i) {
+		DensityFunction density = random.router().finalDensity();
+		NoiseGeneratorSettings settings = generator.generatorSettings().value();
+		int bottom = generator.getMinY();
+		int sea = settings.seaLevel();
+		int y = level.dimensionType().hasCeiling() ? bottom + BELOW_ROOF : bottom + generator.getGenDepth() - 8;
+		double here = density.compute(new DensityFunction.SinglePointContext(x, y, z));
+
+		while (level.dimensionType().hasCeiling() && here > 0 && y > bottom) {
+			y -= CELL;
+			here = density.compute(new DensityFunction.SinglePointContext(x, y, z));
+		}
+
+		double above = here;
+
+		while (here <= 0 && y > bottom && y > sea - CELL) {
+			y -= CELL;
+			above = here;
+			here = density.compute(new DensityFunction.SinglePointContext(x, y, z));
+		}
+
+		// Between rock and air, the surface is where the density passes zero.
+		int height = here > 0 && above <= 0 ? y + (int) (CELL * here / Math.max(1.0E-6, here - above)) : y;
+
+		if (height < sea && !settings.defaultFluid().isAir() && settings.defaultFluid().getFluidState().isSource()) {
+			boolean lava = settings.defaultFluid().getFluidState().is(FluidTags.LAVA);
+			land.color()[i] = (byte) (lava ? MapColor.FIRE : MapColor.WATER).id;
+			land.height()[i] = (short) (sea - 1);
+			land.water()[i] = (byte) (lava ? 0 : Math.clamp(sea - height, 1, 40));
+			return;
+		}
+
+		land.height()[i] = (short) height;
+
+		if (here > 0) {
+			land.color()[i] = (byte) rock(generator, random, x, height, z).id;
+		}
+	}
+
+	/** Works for every other kind of world: looks at the blocks of this spot from top to bottom. */
 	private static void column(ServerLevel level, ChunkGenerator generator, RandomState random, int x, int z, LandTile land, int i) {
 		NoiseColumn blocks = generator.getBaseColumn(x, z, level, random);
 		int bottom = level.getMinY();
@@ -330,7 +376,7 @@ public final class WorldSurvey {
 		BlockState top = blocks.getBlock(y);
 
 		if (!top.getFluidState().isEmpty()) {
-			boolean lava = top.getFluidState().is(net.minecraft.tags.FluidTags.LAVA);
+			boolean lava = top.getFluidState().is(FluidTags.LAVA);
 			int depth = 0;
 
 			while (!lava && depth < 40 && y - depth >= bottom && !blocks.getBlock(y - depth).getFluidState().isEmpty()) {
@@ -342,27 +388,28 @@ public final class WorldSurvey {
 			return;
 		}
 
+		land.color()[i] = (byte) rock(generator, random, x, y, z).id;
+	}
+
+	private static MapColor rock(ChunkGenerator generator, RandomState random, int x, int y, int z) {
 		Holder<Biome> biome = generator.getBiomeSource().getNoiseBiome(x >> 2, y >> 2, z >> 2, random.sampler());
-		MapColor color;
 
 		if (biome.is(Biomes.CRIMSON_FOREST)) {
-			color = MapColor.CRIMSON_NYLIUM;
+			return MapColor.CRIMSON_NYLIUM;
 		} else if (biome.is(Biomes.WARPED_FOREST)) {
-			color = MapColor.WARPED_NYLIUM;
+			return MapColor.WARPED_NYLIUM;
 		} else if (biome.is(Biomes.SOUL_SAND_VALLEY)) {
-			color = MapColor.COLOR_BROWN;
+			return MapColor.COLOR_BROWN;
 		} else if (biome.is(Biomes.BASALT_DELTAS)) {
-			color = MapColor.COLOR_GRAY;
+			return MapColor.COLOR_GRAY;
 		} else if (biome.is(BiomeTags.IS_NETHER)) {
-			color = MapColor.NETHER;
+			return MapColor.NETHER;
 		} else if (biome.is(BiomeTags.IS_END)) {
-			color = MapColor.SAND;
+			return MapColor.SAND;
 		} else if (biome.value().coldEnoughToSnow(new BlockPos(x, y, z), generator.getSeaLevel())) {
-			color = MapColor.SNOW;
+			return MapColor.SNOW;
 		} else {
-			color = ground(biome, x, z, y);
+			return ground(biome, x, z, y);
 		}
-
-		land.color()[i] = (byte) color.id;
 	}
 }

@@ -140,7 +140,7 @@ final class MapTexture {
 		// At the edge of a tile the slope of the neighbour inside will do.
 		int west = column > 0 ? tile.height()[i - 1] : 2 * height - tile.height()[i + 1];
 		int north = row > 0 ? tile.height()[i - SIDE] : 2 * height - tile.height()[i + SIDE];
-		return color(tile, i, height, west, north, 0.13F / (float) Math.pow(step, 0.6), step <= 8 ? 8 : step <= 32 ? 16 : 32, 0.92F, hologram);
+		return color(tile, i, height, west, north, 0.13F / (float) Math.pow(step, 0.6), step <= 8 ? 8 : step <= 32 ? 16 : 0, 0.92F, hologram);
 	}
 
 	private static int color(LandTile tile, int i, int height, int west, int north, float relief, int contours, float dim, boolean hologram) {
@@ -159,7 +159,7 @@ final class MapTexture {
 
 		if (hologram) {
 			float grey = (r * 0.3F + g * 0.59F + b * 0.11F) / 255;
-			boolean contour = depth == 0 && (Math.floorDiv(height, contours) != Math.floorDiv(west, contours) || Math.floorDiv(height, contours) != Math.floorDiv(north, contours));
+			boolean contour = contours > 0 && depth == 0 && (Math.floorDiv(height, contours) != Math.floorDiv(west, contours) || Math.floorDiv(height, contours) != Math.floorDiv(north, contours));
 			float glow = contour ? dim * dim : 0;
 			r = r * 0.34F + 18 * grey + 70 * glow;
 			g = g * 0.42F + 118 * grey + 95 * glow;

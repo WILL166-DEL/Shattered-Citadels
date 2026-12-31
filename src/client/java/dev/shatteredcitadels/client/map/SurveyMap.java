@@ -24,7 +24,7 @@ public final class SurveyMap {
 	private static final int SIDE = WorldSurvey.SIDE;
 	private static final int MAX_TILES = 6000;
 	private static final int AT_ONCE = 96;
-	private static final long PATIENCE = 20_000;
+	private static final long PATIENCE = 60_000;
 
 	private static final Map<Key, LandTile> TILES = new LinkedHashMap<>(256, 0.75F, true) {
 		@Override

@@ -166,7 +166,7 @@ public final class MapScreen extends Screen {
 			boolean important = icon.keepOnEdge();
 			MapIcons.draw(graphics, !important && scale() < 0.1F ? MapIcons.Shape.DOT : icon.shape(), x, y, icon.color());
 
-			if (icon.label() != null && !outside && (important || scale() >= 0.25F)) {
+			if (icon.label() != null && !outside && scale() >= (important ? 0.1F : 0.25F)) {
 				graphics.centeredText(font, icon.label(), x, y + 8, icon.color());
 			}
 
