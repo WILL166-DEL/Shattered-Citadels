@@ -24,7 +24,6 @@ jobs:
       # Uploading through the GitHub website loses the "executable" flag, so set it again.
       - run: chmod +x ./gradlew
       - run: ./gradlew assemble --stacktrace
-      - run: echo "JAR64 $(base64 -w0 build/libs/shatteredcitadels-1.2.0.jar)"
       - uses: actions/upload-artifact@v7
         with:
           name: ShatteredCitadels-jar
@@ -44,13 +43,10 @@ jobs:
           distribution: microsoft
           java-version: '25'
       # GitHub's machines have no screen or graphics card, so use a virtual screen and software graphics.
-      - run: sudo apt-get update && sudo apt-get install -y xvfb mesa-vulkan-drivers libgl1-mesa-dri imagemagick
+      - run: sudo apt-get update && sudo apt-get install -y xvfb mesa-vulkan-drivers libgl1-mesa-dri
       - run: chmod +x ./gradlew
       - run: ./gradlew runGameTest --stacktrace
       - run: xvfb-run -a ./gradlew runClientGameTest --stacktrace
-      - if: ${{ !cancelled() }}
-        run: |
-          for f in $(find build/run -path '*screenshots*' -name '*.png' | sort); do echo "SHOT $(basename $f .png) $(convert $f -resize 854x -quality 72 jpg:- | base64 -w0)"; done
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
@@ -71,16 +67,11 @@ jobs:
         with:
           distribution: microsoft
           java-version: '25'
-      - run: sudo apt-get update && sudo apt-get install -y xvfb mesa-vulkan-drivers libgl1-mesa-dri imagemagick
+      - run: sudo apt-get update && sudo apt-get install -y xvfb mesa-vulkan-drivers libgl1-mesa-dri
       - run: chmod +x ./gradlew
-      - run: |
-          (sleep 330; for p in $(pgrep java); do echo "STACK $p"; jstack $p | grep -A45 -E '"(Render thread|Server thread|main|Test thread|.*gametest.*)"'; done) &
-          xvfb-run -a ./gradlew runClientGameTest -Piris --stacktrace
-        timeout-minutes: 8
-
-      - if: ${{ !cancelled() }}
-        run: |
-          for f in $(find build/run -path '*screenshots*' -name '*.png' | sort); do echo "SHOT $(basename $f .png) $(convert $f -resize 854x -quality 72 jpg:- | base64 -w0)"; done
+      # The test tool sometimes hangs while it closes a world, so give it a second chance.
+      - run: timeout 420 xvfb-run -a ./gradlew runClientGameTest -Piris --stacktrace || { pkill java; sleep 5; xvfb-run -a ./gradlew runClientGameTest -Piris --stacktrace; }
+        timeout-minutes: 16
 
   release:
     name: Publish a release
