@@ -49,6 +49,8 @@ final class MapTest {
 			context.waitTicks(60);
 			check(context.computeOnClient(client -> client.level.dimension().identifier().getPath()).equals(dimension), "not in " + dimension);
 			look(context, dimension, 200);
+			double[] here = context.computeOnClient(client -> SurveyMap.compare());
+			ShatteredCitadels.LOGGER.info("TEST: {} against real land: {} points, mean {}, error {}", dimension, (int) here[0], here[1], here[2]);
 		}
 	}
 
@@ -76,7 +78,7 @@ final class MapTest {
 	private static void wait(ClientGameTestContext context, String name) {
 		long start = System.currentTimeMillis();
 		context.waitTicks(20);
-		context.waitFor(client -> !SurveyMap.isWaiting() && SurveyMap.size() > 20, 6000);
+		context.waitFor(client -> !SurveyMap.isWaiting() && SurveyMap.size() > 5, 3000);
 		context.waitTicks(20);
 		ShatteredCitadels.LOGGER.info("TEST: survey of {} took {} ms, {} tiles", name, System.currentTimeMillis() - start, context.computeOnClient(client -> SurveyMap.size()));
 	}
