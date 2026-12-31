@@ -148,6 +148,10 @@ final class MapTexture {
 			return hologram ? 0xFF040B12 : 0xFF0B0713; // the void
 		}
 
+		if ((tile.color()[i] & 0xFF) == MapColor.FIRE.id) {
+			return hologram ? 0xFFE8641E : 0xFFF07818; // lava
+		}
+
 		int depth = tile.water()[i];
 		// Light from the north-west, like on a printed relief map.
 		float light = depth > 0 ? 1.05F - Math.min(depth, 40) * 0.0165F : Math.clamp(0.9F + ((height - west) + (height - north)) * relief, 0.5F, 1.4F);

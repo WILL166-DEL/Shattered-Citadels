@@ -29,7 +29,7 @@ Fabric mod for **Minecraft 26.1.2**. Mod ID: `shatteredcitadels`
 ## Install
 
 1. Install Fabric Loader for 26.1.2.
-2. Put `shatteredcitadels-1.1.0.jar` and the Fabric API jar into your `mods` folder.
+2. Put `shatteredcitadels-1.2.0.jar` and the Fabric API jar into your `mods` folder.
 3. Optional: put the Iris and Sodium jars there too. The shader pack then switches itself on at the first start.
 4. Start the game. **Make a new world**, or travel to land nobody has visited yet: citadels only appear in newly generated land.
 
@@ -102,8 +102,9 @@ The five names: `bastion_colossus`, `caldera_forgemaster`, `storm_herald`, `abys
    /give @s shatteredcitadels:map_blueprint 2
    ```
 3. Right-click with the wristband to put it on. Press **F5** to see it on your left wrist.
-4. Right-click with a blueprint. It goes into the wristband, and the small map now stays on the screen.
-5. With IronVanguardMechs installed: right-click a mech with the second blueprint, then climb in. The map works in the cockpit.
+4. In the big map, zoom out with the mouse wheel to see the world. Go to the Nether (`/execute in minecraft:the_nether run tp @s 0 80 0`) and the End (`/execute in minecraft:the_end run tp @s 0 80 0`): the map switches.
+5. Right-click with a blueprint. It goes into the wristband, and the small map now stays on the screen.
+6. With IronVanguardMechs installed: right-click a mech with the second blueprint, then climb in. The map works in the cockpit.
 
 ### E. The graphics
 
@@ -145,7 +146,11 @@ Everyone gets one when they first join, and a new one after dying if they have n
 - **On a mech:** right-click it with the blueprint. **Sneak and right-click with another blueprint** to take it out. If the mech is destroyed or packed up, the blueprint drops.
 - **Take the wristband off:** press M, then *Take off wristband*.
 - **On the big map:** drag to move, scroll to zoom, *Centre on me* to go back. *Hologram / natural* changes the colours.
-- The map shows land you have visited, the nearest citadels, open End portals and other players. It remembers explored land.
+- **It shows the whole world, also land you have never visited.** Drag or zoom out, and more land appears within a few seconds. Land you have visited is drawn in full detail, with your buildings.
+- **Every dimension has its own map.** It switches by itself when you enter the Nether or the End. Waypoints are kept separately too.
+- **All citadels** within about 4000 blocks are marked, and the nearest of each kind even if it is further away. The big diamonds are the nearest ones. Point at a diamond to see its name and distance. Right after joining, it takes a moment until all are found.
+- Open End portals and other players are shown as well.
+- Unvisited land is calculated from the world seed. Shapes and heights are close to the real land, but trees, villages and buildings only appear once you have been there. In the Nether, it shows the first floor below height 100.
 - Other vehicles can use blueprints too: add them to the entity tag `shatteredcitadels:map_vehicles` with a data pack.
 
 ## The graphics
@@ -206,6 +211,7 @@ If you already use another shader pack, yours stays selected.
 | `gate.lockEndUntilCleared` | true | Stronghold portals do not work until the bosses are dead |
 | `portal.safetyRadius`, `ritualSeconds`, `snapToGroundWithin` | 5, 8, 16 | The End portal |
 | `map.giveOnFirstJoin`, `giveOnRespawn` | true | Who gets a Cybernetic Map |
+| `map.showWholeWorld` | true | false = the map only shows land you have visited |
 | `map.showCitadels`, `showPlayers` | true | What the map shows |
 | `dragon.replaceVanillaDragon`, `onlyAfterGate`, `awakenRespawnedDragons` | true | When the Awakened Dragon appears |
 | `dragon.health`, `shieldDamageTaken`, `minionsPerWave` | 800, 0.2, 4 | Its strength |
@@ -241,7 +247,7 @@ The vanilla dragon's own habit of flying through blocks still follows the `mobGr
 | Automatic play-through | `gradlew.bat runClientGameTest` | `./gradlew runClientGameTest` |
 | Pictures of the shader pack | `gradlew.bat runClientGameTest -Piris` | `./gradlew runClientGameTest -Piris` |
 
-The jar is `build/libs/shatteredcitadels-1.1.0.jar`. Ignore the one ending in `-sources`.
+The jar is `build/libs/shatteredcitadels-1.2.0.jar`. Ignore the one ending in `-sources`.
 
 ## Using your own builds
 
