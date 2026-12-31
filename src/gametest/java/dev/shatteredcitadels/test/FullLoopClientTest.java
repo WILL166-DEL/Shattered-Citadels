@@ -337,6 +337,7 @@ public final class FullLoopClientTest implements FabricClientGameTest {
 			}
 
 			check(found >= 4, "only " + found + " citadels exist in this world");
+			MapTest.survey(context, world);
 		}
 	}
 

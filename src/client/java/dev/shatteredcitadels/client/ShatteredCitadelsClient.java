@@ -23,6 +23,7 @@ import dev.shatteredcitadels.client.map.MapIcons;
 import dev.shatteredcitadels.client.map.MapScanner;
 import dev.shatteredcitadels.client.map.MapScreen;
 import dev.shatteredcitadels.client.map.Minimap;
+import dev.shatteredcitadels.client.map.SurveyMap;
 import dev.shatteredcitadels.client.model.BossGeometry;
 import dev.shatteredcitadels.client.model.BossModel;
 import dev.shatteredcitadels.client.model.RockModel;
@@ -32,7 +33,9 @@ import dev.shatteredcitadels.client.render.BossRenderer;
 import dev.shatteredcitadels.client.render.WristbandLayer;
 import dev.shatteredcitadels.item.CyberMapItem;
 import dev.shatteredcitadels.map.MapGear;
+import dev.shatteredcitadels.map.CitadelAtlas;
 import dev.shatteredcitadels.map.MapMarkers;
+import dev.shatteredcitadels.map.WorldSurvey;
 import dev.shatteredcitadels.registry.ModEntities;
 
 public final class ShatteredCitadelsClient implements ClientModInitializer {
@@ -68,9 +71,12 @@ public final class ShatteredCitadelsClient implements ClientModInitializer {
 		Minimap.init();
 		CyberMapItem.openScreen = () -> Minecraft.getInstance().setScreen(new MapScreen());
 		ClientPlayNetworking.registerGlobalReceiver(MapMarkers.Payload.TYPE, (payload, context) -> MapIcons.markers = payload.markers());
+		ClientPlayNetworking.registerGlobalReceiver(CitadelAtlas.Payload.TYPE, (payload, context) -> MapIcons.addSites(payload));
+		ClientPlayNetworking.registerGlobalReceiver(WorldSurvey.Answer.TYPE, (payload, context) -> SurveyMap.receive(payload));
 		ClientPlayConnectionEvents.DISCONNECT.register((listener, client) -> client.execute(() -> {
 			MapScanner.leave();
 			MapIcons.reset();
+			SurveyMap.reset();
 		}));
 		ClientTickEvents.END_CLIENT_TICK.register(ShatteredCitadelsClient::tick);
 	}
@@ -78,6 +84,7 @@ public final class ShatteredCitadelsClient implements ClientModInitializer {
 	private static void tick(Minecraft client) {
 		ScreenShake.tick();
 		MapScanner.tick(client);
+		SurveyMap.tick(client);
 
 		while (MAP_KEY.consumeClick()) {
 			if (client.player != null && client.screen == null) {

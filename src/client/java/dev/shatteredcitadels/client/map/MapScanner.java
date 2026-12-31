@@ -24,18 +24,15 @@ import net.minecraft.world.level.material.MapColor;
 
 import dev.shatteredcitadels.ShatteredCitadels;
 import dev.shatteredcitadels.client.ClientConfig;
+import dev.shatteredcitadels.map.LandTile;
 
 /** Reads the land around the player, a few chunks per tick, and remembers it. */
 public final class MapScanner {
-	/** 16 x 16 surface: map colour id, height, and depth of water. */
-	record Tile(byte[] color, short[] height, byte[] water) {
-	}
-
 	private static final int CHUNKS_PER_TICK = 6;
 	private static final int MAX_TILES = 40_000;
 	private static final int VERSION = 1;
 
-	private static Map<Long, Tile> tiles = new HashMap<>();
+	private static Map<Long, LandTile> tiles = new HashMap<>();
 	private static @Nullable String world;
 	private static int spiral;
 	/** Goes up whenever something changed, so textures know when to redraw. */
@@ -100,7 +97,7 @@ public final class MapScanner {
 		};
 	}
 
-	private static Tile scan(ClientLevel level, LevelChunk chunk, int playerY) {
+	private static LandTile scan(ClientLevel level, LevelChunk chunk, int playerY) {
 		byte[] color = new byte[256];
 		short[] height = new short[256];
 		byte[] water = new byte[256];
@@ -145,21 +142,21 @@ public final class MapScanner {
 			}
 		}
 
-		return new Tile(color, height, water);
+		return new LandTile(color, height, water);
 	}
 
 	static long key(int chunkX, int chunkZ) {
 		return ChunkPos.pack(chunkX, chunkZ);
 	}
 
-	static @Nullable Tile tile(int chunkX, int chunkZ) {
+	static @Nullable LandTile tile(int chunkX, int chunkZ) {
 		return tiles.get(key(chunkX, chunkZ));
 	}
 
 	/** Height of explored land, or {@link Integer#MIN_VALUE}. */
 	public static int heightAt(int x, int z) {
-		Tile tile = tile(x >> 4, z >> 4);
-		return tile == null ? Integer.MIN_VALUE : tile.height[(z & 15) * 16 + (x & 15)];
+		LandTile tile = tile(x >> 4, z >> 4);
+		return tile == null ? Integer.MIN_VALUE : tile.height()[(z & 15) * 16 + (x & 15)];
 	}
 
 	public static int size() {
@@ -178,8 +175,8 @@ public final class MapScanner {
 		return FabricLoader.getInstance().getGameDir().resolve("shatteredcitadels_map").resolve(name + ".map");
 	}
 
-	private static Map<Long, Tile> load(String name) {
-		Map<Long, Tile> loaded = new HashMap<>();
+	private static Map<Long, LandTile> load(String name) {
+		Map<Long, LandTile> loaded = new HashMap<>();
 
 		if (!ClientConfig.get().saveExploredMap || !Files.exists(file(name))) {
 			return loaded;
@@ -194,13 +191,13 @@ public final class MapScanner {
 
 			for (int n = 0; n < count; n++) {
 				long key = in.readLong();
-				Tile tile = new Tile(in.readNBytes(256), new short[256], new byte[256]);
+				LandTile tile = new LandTile(in.readNBytes(256), new short[256], new byte[256]);
 
 				for (int i = 0; i < 256; i++) {
-					tile.height[i] = in.readShort();
+					tile.height()[i] = in.readShort();
 				}
 
-				in.readFully(tile.water);
+				in.readFully(tile.water());
 				loaded.put(key, tile);
 			}
 		} catch (IOException e) {
@@ -222,15 +219,15 @@ public final class MapScanner {
 				out.writeInt(VERSION);
 				out.writeInt(tiles.size());
 
-				for (Map.Entry<Long, Tile> entry : tiles.entrySet()) {
+				for (Map.Entry<Long, LandTile> entry : tiles.entrySet()) {
 					out.writeLong(entry.getKey());
-					out.write(entry.getValue().color);
+					out.write(entry.getValue().color());
 
-					for (short height : entry.getValue().height) {
+					for (short height : entry.getValue().height()) {
 						out.writeShort(height);
 					}
 
-					out.write(entry.getValue().water);
+					out.write(entry.getValue().water());
 				}
 			}
 		} catch (IOException e) {

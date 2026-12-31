@@ -24,14 +24,18 @@ import dev.shatteredcitadels.map.MapMarkers;
 
 /** The big map. Drag to move, wheel to zoom, left click sets the waypoint, right click removes it. */
 public final class MapScreen extends Screen {
-	private static final int TEXTURE = 768;
+	private static final int TEXTURE = 1024;
 	/** Screen pixels per block. */
-	private static final float[] ZOOMS = {0.25F, 0.5F, 1, 2, 4};
+	private static final float[] ZOOMS = {1 / 32F, 1 / 16F, 1 / 8F, 0.25F, 0.5F, 1, 2, 4};
+	private static final int START = 3;
+	private static final double LIMIT = 29_900_000;
 	private static @Nullable MapTexture texture;
+	/** Stays as it was when the map is opened again. */
+	private static int lastZoom = START;
 
 	private double centreX;
 	private double centreZ;
-	private int zoom = 2;
+	private int zoom = lastZoom;
 	private boolean follow = true;
 	private double dragged;
 	private int left;
@@ -78,6 +82,7 @@ public final class MapScreen extends Screen {
 
 	private void zoom(int step) {
 		zoom = Mth.clamp(zoom + step, 0, ZOOMS.length - 1);
+		lastZoom = zoom;
 	}
 
 	private float scale() {
@@ -107,7 +112,8 @@ public final class MapScreen extends Screen {
 		int grid = 32 * step;
 		int textureX = Math.floorDiv((int) Math.floor(centreX), grid) * grid + grid / 2;
 		int textureZ = Math.floorDiv((int) Math.floor(centreZ), grid) * grid + grid / 2;
-		texture.draw(textureX, textureZ, step, ClientConfig.get().hologram);
+		// The seen part, and a margin for the grid that the picture snaps to.
+		texture.draw(textureX, textureZ, step, ClientConfig.get().hologram, (int) ((right - left) / pixel) + 72, (int) ((bottom - top) / pixel) + 72);
 		graphics.fill(left, top, right, bottom, ClientConfig.get().hologram ? 0xF0061218 : 0xF0101215);
 		graphics.enableScissor(left, top, right, bottom);
 		float x = (left + right) / 2F + (float) (textureX - centreX) * scale() - TEXTURE / 2F * pixel;
@@ -125,7 +131,7 @@ public final class MapScreen extends Screen {
 		icons(graphics, mouseX, mouseY, partialTick);
 		graphics.disableScissor();
 		Minimap.frame(graphics, left - 1, top - 1, right + 1, bottom + 1);
-		graphics.text(font, title, left, 9, MapIcons.CYAN);
+		graphics.text(font, Component.empty().append(title).append(" - ").append(MapIcons.dimension(minecraft.level)), left, 9, MapIcons.CYAN);
 		boolean inside = mouseX >= left && mouseX < right && mouseY >= top && mouseY < bottom;
 		int blockX = inside ? blockX(mouseX) : minecraft.player.getBlockX();
 		int blockZ = inside ? blockZ(mouseY) : minecraft.player.getBlockZ();
@@ -157,9 +163,10 @@ public final class MapScreen extends Screen {
 
 			x = Mth.clamp(x, left + 6, right - 7);
 			y = Mth.clamp(y, top + 6, bottom - 7);
-			MapIcons.draw(graphics, icon.shape(), x, y, icon.color());
+			boolean important = icon.keepOnEdge();
+			MapIcons.draw(graphics, !important && scale() < 0.1F ? MapIcons.Shape.DOT : icon.shape(), x, y, icon.color());
 
-			if (icon.label() != null && !outside && scale() >= 0.5F) {
+			if (icon.label() != null && !outside && (important || scale() >= 0.25F)) {
 				graphics.centeredText(font, icon.label(), x, y + 8, icon.color());
 			}
 
@@ -207,7 +214,7 @@ public final class MapScreen extends Screen {
 		}
 
 		if (event.button() == 1 && onMap(event.x(), event.y())) {
-			MapIcons.waypoint = null;
+			MapIcons.setWaypoint(null);
 			return true;
 		}
 
@@ -221,8 +228,8 @@ public final class MapScreen extends Screen {
 
 			if (dragged > 3) {
 				follow = false;
-				centreX -= dx / scale();
-				centreZ -= dy / scale();
+				centreX = Mth.clamp(centreX - dx / scale(), -LIMIT, LIMIT);
+				centreZ = Mth.clamp(centreZ - dy / scale(), -LIMIT, LIMIT);
 			}
 
 			return true;
@@ -236,7 +243,7 @@ public final class MapScreen extends Screen {
 		if (event.button() == 0 && dragged <= 3 && onMap(event.x(), event.y())) {
 			int x = blockX(event.x());
 			int z = blockZ(event.y());
-			MapIcons.waypoint = new BlockPos(x, Math.max(0, MapScanner.heightAt(x, z)), z);
+			MapIcons.setWaypoint(new BlockPos(x, Math.max(0, MapScanner.heightAt(x, z)), z));
 		}
 
 		return super.mouseReleased(event);

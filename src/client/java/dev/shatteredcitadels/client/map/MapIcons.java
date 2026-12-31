@@ -1,7 +1,12 @@
 package dev.shatteredcitadels.client.map;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import org.jspecify.annotations.Nullable;
 
@@ -9,11 +14,15 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.level.Level;
 
 import dev.shatteredcitadels.boss.CitadelBoss;
+import dev.shatteredcitadels.map.CitadelAtlas;
 import dev.shatteredcitadels.map.MapGear;
 import dev.shatteredcitadels.map.MapMarkers;
 
@@ -29,8 +38,11 @@ public final class MapIcons {
 
 	/** From the server. */
 	public static List<MapMarkers.Marker> markers = List.of();
-	/** Set by clicking on the big map. */
-	static @Nullable BlockPos waypoint;
+	/** Every citadel found so far in this dimension. */
+	private static final Set<CitadelAtlas.Site> SITES = new LinkedHashSet<>();
+	private static @Nullable Identifier sitesIn;
+	/** Set by clicking on the big map, one for each dimension. */
+	private static final Map<ResourceKey<Level>, BlockPos> WAYPOINTS = new HashMap<>();
 
 	record Icon(double x, double z, int color, Shape shape, @Nullable Component label, boolean keepOnEdge) {
 	}
@@ -42,10 +54,45 @@ public final class MapIcons {
 	/** On leaving a world. */
 	public static void reset() {
 		markers = List.of();
-		waypoint = null;
+		WAYPOINTS.clear();
+		SITES.clear();
+		sitesIn = null;
+	}
+
+	public static void addSites(CitadelAtlas.Payload payload) {
+		if (!payload.dimension().equals(sitesIn)) {
+			SITES.clear();
+			sitesIn = payload.dimension();
+		}
+
+		SITES.addAll(payload.sites());
+	}
+
+	static @Nullable BlockPos waypoint() {
+		Level level = Minecraft.getInstance().level;
+		return level == null ? null : WAYPOINTS.get(level.dimension());
+	}
+
+	static void setWaypoint(@Nullable BlockPos pos) {
+		Level level = Minecraft.getInstance().level;
+
+		if (level != null) {
+			WAYPOINTS.put(level.dimension(), pos);
+		}
+	}
+
+	public static int sites() {
+		return SITES.size();
 	}
 
 	private MapIcons() {
+	}
+
+	/** "Overworld", "The Nether", "The End", or the name of another mod's dimension. */
+	static Component dimension(Level level) {
+		Identifier id = level.dimension().identifier();
+		String path = id.getPath().replace('_', ' ');
+		return Component.translatableWithFallback("dimension.shatteredcitadels." + id.getPath(), Character.toUpperCase(path.charAt(0)) + path.substring(1));
 	}
 
 	static List<Icon> collect(Minecraft client, float partialTick) {
@@ -68,6 +115,26 @@ public final class MapIcons {
 			}
 		}
 
+		if (sitesIn != null && sitesIn.equals(client.level.dimension().identifier())) {
+			Set<Long> nearest = new HashSet<>();
+			Set<String> cleared = new HashSet<>();
+
+			for (MapMarkers.Marker marker : markers) {
+				nearest.add((long) marker.x() << 32 | marker.z() & 0xFFFFFFFFL);
+
+				if (marker.type() == MapMarkers.Type.CITADEL_CLEARED) {
+					cleared.add(marker.label());
+				}
+			}
+
+			for (CitadelAtlas.Site site : SITES) {
+				if (!nearest.contains((long) site.x() << 32 | site.z() & 0xFFFFFFFFL)) {
+					boolean done = cleared.contains("citadel.shatteredcitadels." + site.kind().id());
+					icons.add(new Icon(site.x(), site.z(), done ? GREEN : GOLD, Shape.DIAMOND, site.kind().citadelName(), false));
+				}
+			}
+		}
+
 		for (MapMarkers.Marker marker : markers) {
 			Component label = MapMarkers.label(marker);
 
@@ -78,6 +145,8 @@ public final class MapIcons {
 				case PLAYER -> icons.add(new Icon(marker.x(), marker.z(), WHITE, Shape.SQUARE, label, false));
 			}
 		}
+
+		BlockPos waypoint = waypoint();
 
 		if (waypoint != null) {
 			icons.add(new Icon(waypoint.getX(), waypoint.getZ(), CYAN, Shape.CROSS, Component.translatable("marker.shatteredcitadels.waypoint"), true));

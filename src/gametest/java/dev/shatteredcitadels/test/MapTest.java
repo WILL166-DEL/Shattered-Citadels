@@ -17,8 +17,11 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 
+import dev.shatteredcitadels.ShatteredCitadels;
+import dev.shatteredcitadels.client.map.MapIcons;
 import dev.shatteredcitadels.client.map.MapScanner;
 import dev.shatteredcitadels.client.map.MapScreen;
+import dev.shatteredcitadels.client.map.SurveyMap;
 import dev.shatteredcitadels.map.MapGear;
 import dev.shatteredcitadels.registry.ModBlocks;
 
@@ -26,6 +29,56 @@ import dev.shatteredcitadels.registry.ModBlocks;
 @SuppressWarnings("UnstableApiUsage")
 final class MapTest {
 	private MapTest() {
+	}
+
+	/** The whole world on the map, in every dimension, without walking anywhere. */
+	static void survey(ClientGameTestContext context, TestSingleplayerContext world) {
+		run(world, server -> player(server).getInventory().setItem(player(server).getInventory().getSelectedSlot(), new ItemStack(ModBlocks.CYBER_MAP)));
+		look(context, "overworld", 0);
+		double[] difference = context.computeOnClient(client -> SurveyMap.compare());
+		ShatteredCitadels.LOGGER.info("TEST: survey against real land: {} points, mean {}, error {}", (int) difference[0], difference[1], difference[2]);
+		check(difference[0] > 500 && difference[2] < 14, "the calculated land does not match the real one");
+		int sites = context.computeOnClient(client -> MapIcons.sites());
+		ShatteredCitadels.LOGGER.info("TEST: {} citadels on the map", sites);
+		check(sites > 8, "too few citadels on the map: " + sites);
+		run(world, server -> player(server).setGameMode(net.minecraft.world.level.GameType.SPECTATOR));
+
+		for (String dimension : new String[] {"the_nether", "the_end"}) {
+			run(world, server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),
+					"execute in minecraft:" + dimension + " run tp @p 0 80 0"));
+			context.waitTicks(60);
+			check(context.computeOnClient(client -> client.level.dimension().identifier().getPath()).equals(dimension), "not in " + dimension);
+			look(context, dimension, 200);
+		}
+	}
+
+	private static void look(ClientGameTestContext context, String name, int extraTicks) {
+		context.waitTicks(120);
+		context.runOnClient(client -> client.setScreen(new MapScreen()));
+		wait(context, name);
+		context.waitTicks(extraTicks + 300);
+		context.takeScreenshot("survey_" + name);
+
+		for (int i = 0; i < 3; i++) {
+			context.runOnClient(client -> client.screen.mouseScrolled(100, 100, 0, -1));
+		}
+
+		wait(context, name);
+		context.takeScreenshot("survey_" + name + "_far");
+
+		for (int i = 0; i < 3; i++) {
+			context.runOnClient(client -> client.screen.mouseScrolled(100, 100, 0, 1));
+		}
+
+		context.runOnClient(client -> client.setScreen(null));
+	}
+
+	private static void wait(ClientGameTestContext context, String name) {
+		long start = System.currentTimeMillis();
+		context.waitTicks(20);
+		context.waitFor(client -> !SurveyMap.isWaiting() && SurveyMap.size() > 20, 6000);
+		context.waitTicks(20);
+		ShatteredCitadels.LOGGER.info("TEST: survey of {} took {} ms, {} tiles", name, System.currentTimeMillis() - start, context.computeOnClient(client -> SurveyMap.size()));
 	}
 
 	static void test(ClientGameTestContext context, TestSingleplayerContext world) {

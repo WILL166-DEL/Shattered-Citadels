@@ -12,6 +12,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
@@ -47,7 +48,7 @@ public final class Minimap {
 		int size = Math.min(config.minimapSize, graphics.guiHeight() / 3);
 		String corner = config.minimapCorner;
 		int left = corner.endsWith("right") ? graphics.guiWidth() - size - 8 : 8;
-		int top = corner.startsWith("bottom") ? graphics.guiHeight() - size - 34 : 8;
+		int top = corner.startsWith("bottom") ? graphics.guiHeight() - size - 44 : 8;
 		float partialTick = delta.getGameTimeDeltaPartialTick(false);
 		double px = player.getPosition(partialTick).x;
 		double pz = player.getPosition(partialTick).z;
@@ -56,7 +57,7 @@ public final class Minimap {
 		// Redrawing for every step would be wasteful: the picture only moves on after 16 blocks.
 		int centreX = Math.floorDiv(blockX, 16) * 16 + 8;
 		int centreZ = Math.floorDiv(blockZ, 16) * 16 + 8;
-		texture.draw(centreX, centreZ, 1, config.hologram);
+		texture.draw(centreX, centreZ, 1, config.hologram, size + 20, size + 20);
 
 		graphics.fill(left - 2, top - 2, left + size + 2, top + size + 2, 0xC0061218);
 		float u = (float) (px - centreX + TEXTURE / 2.0 - size / 2.0);
@@ -95,9 +96,12 @@ public final class Minimap {
 		String place = String.format(Locale.ROOT, "%d  %d  %d", blockX, player.getBlockY(), blockZ);
 		graphics.centeredText(font, place, left + middle, top + size + 5, MapIcons.CYAN);
 
-		if (MapIcons.waypoint != null) {
-			int distance = (int) Math.hypot(MapIcons.waypoint.getX() - px, MapIcons.waypoint.getZ() - pz);
-			graphics.centeredText(font, Component.translatable("hud.shatteredcitadels.waypoint", distance), left + middle, top + size + 15, MapIcons.WHITE);
+		graphics.centeredText(font, MapIcons.dimension(client.level), left + middle, top + size + 15, MapIcons.CYAN);
+		BlockPos waypoint = MapIcons.waypoint();
+
+		if (waypoint != null) {
+			int distance = (int) Math.hypot(waypoint.getX() - px, waypoint.getZ() - pz);
+			graphics.centeredText(font, Component.translatable("hud.shatteredcitadels.waypoint", distance), left + middle, top + size + 25, MapIcons.WHITE);
 		}
 	}
 

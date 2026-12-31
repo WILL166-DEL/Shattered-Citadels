@@ -107,7 +107,9 @@ public final class CitadelConfig {
 		public boolean giveOnFirstJoin = true;
 		/** And a new one after dying, if they have none left. */
 		public boolean giveOnRespawn = true;
-		/** Show the nearest citadels on the map. */
+		/** Show land that nobody has visited yet. false = only explored land. */
+		public boolean showWholeWorld = true;
+		/** Show the citadels on the map. */
 		public boolean showCitadels = true;
 		public boolean showPlayers = true;
 	}
